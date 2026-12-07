@@ -1,0 +1,30 @@
+---
+layout: default
+---
+{%- comment -%}
+  One book's page at /books/<slug>/: cover, title, author, Derek's blurb
+  (the doc's body) and the Amazon CTA.
+{%- endcomment -%}
+<div class="bg-gray-50 bg-gradient-to-b from-gray-50 to-white">
+  <div class="mx-auto max-w-4xl px-4 pt-8 pb-16 sm:pt-16 sm:pb-24">
+    <nav class="text-sm text-gray-500" aria-label="Breadcrumb">
+      <a class="text-indigo-600 hover:text-indigo-900 hover:underline" href="{{ '/#books' | relative_url }}">&larr; All the books you must read</a>
+    </nav>
+    <article class="mt-8 flex flex-col sm:flex-row items-center sm:items-start">
+      <div class="w-full sm:w-1/3 text-center">
+        <a class="inline-block mx-auto" href="{{ page.amazon }}">
+          <img class="w-full h-auto sm:w-48 shadow-md" src="/img/{{ page.image }}" alt="{{ page.title | escape }} by {{ page.author | escape }} book cover" width="{{ page.image_width }}" height="{{ page.image_height }}" fetchpriority="high" decoding="async">
+        </a>
+      </div>
+      <div class="w-full mt-8 sm:mt-0 sm:w-2/3 sm:pl-8">
+        <h1 class="text-4xl tracking-tight font-extrabold text-gray-900">{{ page.title }}</h1>
+        <p class="font-semibold text-xl mt-4 text-gray-700">by {{ page.author }}</p>
+        <h2 class="mt-8 text-sm font-semibold uppercase tracking-wide text-indigo-600">Why you must read it</h2>
+        <div class="text-gray-900 mt-2">{{ content }}</div>
+        <p class="mt-8">
+          <a class="inline-block rounded-md bg-indigo-600 px-5 py-3 text-base font-medium text-white shadow-sm hover:bg-indigo-700" href="{{ page.amazon }}">View "{{ page.title }}" on Amazon</a>
+        </p>
+      </div>
+    </article>
+  </div>
+</div>

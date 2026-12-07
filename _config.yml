@@ -21,13 +21,16 @@ social:
   name: *curator_name
   links: *social_links  # same list as curator.same_as
 collections:
-  - books
+  books:
+    output: true
+    permalink: /books/:name/
 
 defaults:
   - scope:
       path: ""
       type: books
     values:
+      layout: book
       rating: 5
   - scope:
       path: ""
