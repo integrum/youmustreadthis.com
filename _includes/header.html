@@ -1,23 +1,11 @@
 <!DOCTYPE html>
 <html lang="en-US">
   <head>
-    {% if jekyll.environment == "production" %}
-    <!-- Global site tag (gtag.js) - Google Analytics -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=UA-185254703-5"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-
-      gtag('config', 'UA-185254703-5');
-    </script>
-    {% endif %}
-
-
     <meta charset="utf-8" />
     <meta http-equiv="x-ua-compatible" content="ie=edge" />
     {% include seo-meta.html %}
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {% include analytics.html %}
     <link rel="icon" href="{{ '/favicon.ico' | relative_url }}" sizes="32x32" />
     <link rel="icon" href="{{ '/favicon.svg' | relative_url }}" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="{{ '/apple-touch-icon.png' | relative_url }}" />

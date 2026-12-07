@@ -12,7 +12,7 @@ layout: default
     </nav>
     <article class="mt-8 flex flex-col sm:flex-row items-center sm:items-start">
       <div class="w-full sm:w-1/3 text-center">
-        <a class="inline-block mx-auto" href="{{ page.amazon }}">
+        <a class="inline-block mx-auto" href="{{ page.amazon }}" data-book-title="{{ page.title | escape }}">
           <img class="w-full h-auto sm:w-48 shadow-md" src="/img/{{ page.image }}" alt="{{ page.title | escape }} by {{ page.author | escape }} book cover" width="{{ page.image_width }}" height="{{ page.image_height }}" fetchpriority="high" decoding="async">
         </a>
       </div>
@@ -22,7 +22,7 @@ layout: default
         <h2 class="mt-8 text-sm font-semibold uppercase tracking-wide text-indigo-600">Why you must read it</h2>
         <div class="text-gray-900 mt-2">{{ content }}</div>
         <p class="mt-8">
-          <a class="inline-block rounded-md bg-indigo-600 px-5 py-3 text-base font-medium text-white shadow-sm hover:bg-indigo-700" href="{{ page.amazon }}">View "{{ page.title }}" on Amazon</a>
+          <a class="inline-block rounded-md bg-indigo-600 px-5 py-3 text-base font-medium text-white shadow-sm hover:bg-indigo-700" href="{{ page.amazon }}" data-book-title="{{ page.title | escape }}">View "{{ page.title }}" on Amazon</a>
         </p>
       </div>
     </article>
