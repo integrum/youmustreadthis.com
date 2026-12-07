@@ -14,7 +14,7 @@ Derek Neighbors' curated "you must read these books" list. Jekyll 4.4 + Tailwind
 
 ## Where things are
 
-- Book entries: `_books/<slug>.md` (front matter `title`, `author`, `amazon`, `image`; body is the blurb); covers in `img/`.
+- Book entries: `_books/<slug>.md` (front matter `title`, `author`, `amazon`, `image`; body is the blurb); covers in `img/`. The collection outputs one page per book at `/books/<slug>/` via `_layouts/book.html` (set for all books by `_config.yml` `defaults:`); homepage cards link there, Amazon is the secondary CTA.
 - Page shell: `_includes/header.html` (opens `<html>`/`<head>`) + `_layouts/default.html` + `_includes/footer.html` (closes `</body></html>`).
 - Homepage listing: `index.html`; styles source `src/style.css` (`@import "tailwindcss"`, `@source` for `_site/**/*.html`); build pipeline is the `scripts` block in `package.json` (`@tailwindcss/cli`).
 - Structured data: `_includes/structured-data.html` (included from `header.html`) emits WebSite + Person JSON-LD site-wide and ItemList + Book on the homepage; `_includes/book-jsonld.html` renders one Book (reused on book pages via `page.collection == "books"`). Curator data lives in `_config.yml` `curator:` (`name`, `url`, `same_as`); book front matter `isbn` (optional, quoted ISBN-10) and `rating` (defaults to 5 via `defaults:`). Homepage book blocks carry `id="<slug>"` anchors. Check with `npm run validate:jsonld` after a build.
@@ -36,7 +36,6 @@ Derek Neighbors' curated "you must read these books" list. Jekyll 4.4 + Tailwind
 
 ## Known pitfalls
 
-- `_books` has no `output: true`, so no per-book pages exist yet (Story 1.2); links to `/books/<slug>/` 404 today.
 - Any new top-level directory that is not site content must be listed in `_config.yml` `exclude:`, or it is copied to `_site/` (HTML/PDF files there would also land in the sitemap).
 
 <!-- /bmad:context -->

@@ -46,17 +46,20 @@ twitter:
         {% for book in site.books %}
           <div id="{{ book.slug }}" class="flex flex-col sm:flex-row items-center sm:items-start px-4">
             <div class="w-full sm:w-1/3 text-center">
-              <a class="inline-block mx-auto" href="{{ book.amazon }}">
+              <a class="inline-block mx-auto" href="{{ book.url | relative_url }}">
                 <img class="w-full h-auto sm:w-48 shadow-md" src="/img/{{ book.image }}" alt="{{ book.title | escape }} by {{ book.author | escape }} book cover" width="{{ book.image_width }}" height="{{ book.image_height }}"{% if forloop.first %} fetchpriority="high"{% else %} loading="lazy"{% endif %} decoding="async">
               </a>
             </div>
             <div class="w-full mt-8 sm:mt-0 sm:w-2/3 sm:pl-8">
               <h2 class="text-3xl font-bold">
-                {{ book.title }}
+                <a class="hover:text-indigo-600 hover:underline" href="{{ book.url | relative_url }}">{{ book.title }}</a>
               </h2>
               <h3 class="font-semibold text-xl mt-4 text-gray-700">{{ book.author }}</h3>
               <p class="text-gray-900 mt-2">{{ book.content | markdownify }}</p>
-              <p class="mt-4"><a class="text-indigo-500 hover:text-indigo-900 hover:underline" href="{{ book.amazon }}">View "{{ book.title }}" on Amazon</a></p>
+              <p class="mt-4 flex flex-wrap gap-x-6 gap-y-2">
+                <a class="font-semibold text-indigo-600 hover:text-indigo-900 hover:underline" href="{{ book.url | relative_url }}">Why you must read "{{ book.title }}"</a>
+                <a class="text-indigo-500 hover:text-indigo-900 hover:underline" href="{{ book.amazon }}">View "{{ book.title }}" on Amazon</a>
+              </p>
             </div>
           </div>
         {% endfor %}        
