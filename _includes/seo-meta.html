@@ -1,0 +1,33 @@
+{%- comment -%}
+  jekyll-seo-tag output minus its JSON-LD (structured-data.html is the single
+  JSON-LD source). Book docs get a custom <title>, a /img/ og:image and og:type book.
+{%- endcomment -%}
+{%- if page.collection == "books" -%}
+  {%- capture seo_raw -%}{% seo title=false %}{%- endcapture -%}
+{%- else -%}
+  {%- capture seo_raw -%}{% seo %}{%- endcapture -%}
+{%- endif -%}
+{%- assign seo_out = seo_raw | split: '<script type="application/ld+json">' | first -%}
+{%- if page.collection == "books" -%}
+  {%- comment -%} Book `image` is a bare filename in img/; seo-tag resolves it against the page URL. {%- endcomment -%}
+  {%- if page.image and page.image.path == nil -%}{%- unless page.image contains '/' -%}
+    {%- assign wrong_image = page.url | absolute_url | append: page.image -%}
+    {%- assign right_image = '/img/' | append: page.image | absolute_url -%}
+    {%- assign seo_out = seo_out | replace: wrong_image, right_image -%}
+  {%- endunless -%}{%- endif -%}
+  {%- assign seo_out = seo_out | replace: 'og:type" content="article"', 'og:type" content="book"' -%}
+  {%- assign seo_lines = seo_out | newline_to_br | split: '<br />' -%}
+  {%- capture seo_out -%}
+    {%- for line in seo_lines -%}
+      {%- if line contains 'twitter:creator' or line contains 'article:published_time' or line contains 'article:modified_time' or line contains 'name="author"' -%}{%- continue -%}{%- endif -%}
+{{ line | strip }}
+{% endfor -%}
+  {%- endcapture -%}
+  {%- assign seo_begin = seo_out | split: '-->' | first | append: '-->' -%}
+  {%- assign seo_out = seo_out | remove_first: seo_begin | strip -%}
+{{ seo_begin | strip }}
+<title>{{ page.title | strip | escape }}{% if page.author %} by {{ page.author | strip | escape }}{% endif %} — Why You Must Read It | {{ site.title | escape }}</title>
+<meta name="author" content="{{ site.author.name | escape }}" />
+{% endif %}
+{{ seo_out | strip }}
+<!-- End Jekyll SEO tag -->
