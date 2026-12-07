@@ -1,2 +1,34 @@
+{%- assign about_page = site.pages | where: "url", "/about/" | first -%}
+{%- assign disclosure_page = site.pages | where: "url", "/disclosure/" | first -%}
+<footer class="bg-white border-t border-gray-100">
+  <div class="max-w-7xl mx-auto py-12 px-4 sm:px-6 md:flex md:items-center md:justify-between lg:px-8">
+    <nav class="flex flex-wrap justify-center gap-x-6 gap-y-2 md:order-2" aria-label="Footer">
+      <a class="text-base text-gray-500 hover:text-gray-900" href="{{ '/' | relative_url }}">Home</a>
+      <a class="text-base text-gray-500 hover:text-gray-900" href="{{ '/#books' | relative_url }}">Books</a>
+      {%- if about_page %}
+      <a class="text-base text-gray-500 hover:text-gray-900" href="{{ about_page.url | relative_url }}">About</a>
+      {%- else %}
+      <a class="text-base text-gray-500 hover:text-gray-900" href="https://derekneighbors.com" rel="author">About</a>
+      {%- endif %}
+      {%- if disclosure_page %}
+      <a class="text-base text-gray-500 hover:text-gray-900" href="{{ disclosure_page.url | relative_url }}">Affiliate disclosure</a>
+      {%- endif %}
+    </nav>
+    <div class="mt-8 md:mt-0 md:order-1 text-center md:text-left">
+      <p class="text-base text-gray-500">
+        Curated by
+        {%- if about_page %}
+        <a class="text-indigo-600 hover:text-indigo-900 hover:underline" href="{{ about_page.url | relative_url }}">Derek Neighbors</a>
+        (<a class="text-indigo-600 hover:text-indigo-900 hover:underline" href="https://derekneighbors.com" rel="author">derekneighbors.com</a>)
+        {%- else %}
+        <a class="text-indigo-600 hover:text-indigo-900 hover:underline" href="https://derekneighbors.com" rel="author">Derek Neighbors</a>
+        {%- endif %}
+      </p>
+      <p class="mt-2 text-base text-gray-400">
+        &copy; {{ site.time | date: '%Y' }} Integrum Technologies
+      </p>
+    </div>
+  </div>
+</footer>
 </body>
 </html>
