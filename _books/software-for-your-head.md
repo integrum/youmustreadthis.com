@@ -2,6 +2,7 @@
 title: "Software for Your Head: Core Protocols for Creating and Maintaining Shared Vision"
 author: Jim McCarthy, Michele McCarthy
 amazon: "https://www.amazon.com/Software-Your-Head-Protocols-Maintaining/dp/0201604566/"
+isbn: "0201604566"
 image: software-for-your-head.jpg
 image_width: 239
 image_height: 300

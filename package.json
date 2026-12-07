@@ -20,7 +20,8 @@
     "dev": "npm run build && (bundle exec jekyll serve --skip-initial-build --watch --livereload --port 4000 & tailwindcss -i src/style.css -o _site/assets/css/style.css --watch=always)",
     "start": "npm run dev",
     "visual:capture": "node scripts/visual-regression/capture.mjs",
-    "visual:compare": "node scripts/visual-regression/compare.mjs"
+    "visual:compare": "node scripts/visual-regression/compare.mjs",
+    "validate:jsonld": "node scripts/validate-jsonld.mjs"
   },
   "repository": {
     "type": "git",

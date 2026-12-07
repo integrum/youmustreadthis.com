@@ -40,7 +40,7 @@ layout: default
     <div id="books" class="mt-8 mx-auto max-w-4xl px4 sm:mt-24">
       <div class="flex flex-col space-y-16">
         {% for book in site.books %}
-          <div class="flex flex-col sm:flex-row items-center sm:items-start px-4">
+          <div id="{{ book.slug }}" class="flex flex-col sm:flex-row items-center sm:items-start px-4">
             <div class="w-full sm:w-1/3 text-center">
               <a class="inline-block mx-auto" href="{{ book.amazon }}">
                 <img class="w-full h-auto sm:w-48 shadow-md" src="/img/{{ book.image }}" alt="{{ book.title | escape }} by {{ book.author | escape }} book cover" width="{{ book.image_width }}" height="{{ book.image_height }}"{% if forloop.first %} fetchpriority="high"{% else %} loading="lazy"{% endif %} decoding="async">

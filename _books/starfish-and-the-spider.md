@@ -2,6 +2,7 @@
 title: "The Starfish and the Spider: The Unstoppable Power of Leaderless Organizations"
 author: Ori Brafman, Rod A. Beckstrom
 amazon: "https://www.amazon.com/Starfish-Spider-Unstoppable-Leaderless-Organizations/dp/1591841836/"
+isbn: "1591841836"
 image: starfish-and-the-spider.jpg
 image_width: 600
 image_height: 921

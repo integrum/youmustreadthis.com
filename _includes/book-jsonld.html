@@ -1,0 +1,28 @@
+{%- comment -%}
+  One schema.org Book object (no <script> wrapper) for include.book.
+  Book URL: the doc's own page when its collection has output, else the homepage anchor.
+{%- endcomment -%}
+{%- assign b = include.book -%}
+{%- assign b_collection = site.collections | where: "label", b.collection | first -%}
+{%- capture book_url -%}{% if b_collection.output %}{{ b.url | absolute_url }}{% else %}{{ site.url }}/#{{ b.slug }}{% endif %}{%- endcapture -%}
+{%- assign book_url = book_url | strip -%}
+{%- assign book_image = '/img/' | append: b.image | absolute_url -%}
+{%- assign book_blurb = b.content | markdownify | strip_html | normalize_whitespace | strip -%}
+{
+  "@context": "https://schema.org",
+  "@type": "Book",
+  "@id": {{ book_url | jsonify }},
+  "url": {{ book_url | jsonify }},
+  "name": {{ b.title | strip | jsonify }},
+  "author": {"@type": "Person", "name": {{ b.author | strip | jsonify }}},
+  {%- if b.isbn %}
+  "isbn": {{ b.isbn | strip | jsonify }},
+  {%- endif %}
+  "image": {{ book_image | jsonify }},
+  "review": {
+    "@type": "Review",
+    "author": {"@type": "Person", "@id": {{ site.url | append: '/#curator' | jsonify }}, "name": {{ site.curator.name | jsonify }}},
+    "reviewBody": {{ book_blurb | jsonify }},
+    "reviewRating": {"@type": "Rating", "ratingValue": {{ b.rating | default: 5 }}, "bestRating": 5}
+  }
+}

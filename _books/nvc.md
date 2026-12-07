@@ -2,6 +2,7 @@
 title: "Nonviolent Communication: A Language of Life"
 author: Marshall B. Rosenberg
 amazon: "https://www.amazon.com/Nonviolent-Communication-Language-Marshall-Rosenberg/dp/1892005034/"
+isbn: "1892005034"
 image: nonviolent-communication.jpg
 image_width: 316
 image_height: 475

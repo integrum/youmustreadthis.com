@@ -2,6 +2,7 @@
 title: "Pragmatic Thinking and Learning: Refactor Your Wetware"
 author: Andy Hunt
 amazon: "https://www.amazon.com/Pragmatic-Thinking-Learning-Refactor-Programmers/dp/1934356050/"
+isbn: "1934356050"
 image: pragmatic-thinking-and-learning.jpg
 image_width: 540
 image_height: 648
