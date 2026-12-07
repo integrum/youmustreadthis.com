@@ -50,7 +50,7 @@ development_status:
   epic-0-retrospective: optional
 
   epic-1: backlog  # KeeperProjectID: 127 | BenjiProjectID (historical): 3237eea1-d269-4757-8c6d-b42e1c7a5478
-  1-1-fix-base-html-shell: backlog  # KeeperID: 521 | BenjiID (historical): 448aba51-efd1-4f29-b111-ff8b19c75817
+  1-1-fix-base-html-shell: done  # KeeperID: 521 | BenjiID (historical): 448aba51-efd1-4f29-b111-ff8b19c75817
   1-2-book-pages-via-collection-output-and-book-layout: done  # KeeperID: 520 | BenjiID (historical): 365f19d8-bf3d-460d-a729-08e6ae2c97b9
   1-3-titles-meta-descriptions-and-social-cards-via-jekyll-seo-tag: done  # KeeperID: 519 | BenjiID (historical): fd76e618-c61f-4d0e-b373-da8b5d4ddbdc
   1-4-sitemap-xml-via-jekyll-sitemap-and-robots-txt: done  # KeeperID: 518 | BenjiID (historical): a68cf36b-6647-4360-866b-4fd7b5a404f4
