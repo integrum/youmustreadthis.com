@@ -1,0 +1,59 @@
+{%- comment -%}
+  JSON-LD structured data. Site-wide: WebSite + Person (curator).
+  Homepage: ItemList of books + one Book per book. Book pages: their own Book.
+  Every string goes through jsonify; each block validates standalone.
+{%- endcomment -%}
+{%- assign curator_id = site.url | append: '/#curator' -%}
+{%- assign website_id = site.url | append: '/#website' -%}
+{%- assign books_collection = site.collections | where: "label", "books" | first -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": {{ website_id | jsonify }},
+      "name": {{ site.title | jsonify }},
+      "url": {{ site.url | jsonify }},
+      "description": {{ site.description | jsonify }},
+      "publisher": {"@type": "Person", "@id": {{ curator_id | jsonify }}, "name": {{ site.curator.name | jsonify }}},
+      "author": {"@type": "Person", "@id": {{ curator_id | jsonify }}, "name": {{ site.curator.name | jsonify }}}
+    },
+    {
+      "@type": "Person",
+      "@id": {{ curator_id | jsonify }},
+      "name": {{ site.curator.name | jsonify }},
+      "url": {{ site.curator.url | jsonify }},
+      "sameAs": {{ site.curator.same_as | jsonify }}
+    }
+  ]
+}
+</script>
+{%- if page.url == "/" %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  "name": {{ site.title | jsonify }},
+  "author": {"@type": "Person", "@id": {{ curator_id | jsonify }}, "name": {{ site.curator.name | jsonify }}},
+  "itemListOrder": "https://schema.org/ItemListUnordered",
+  "numberOfItems": {{ site.books | size }},
+  "itemListElement": [
+    {%- for book in site.books %}
+    {%- capture book_url -%}{% if books_collection.output %}{{ book.url | absolute_url }}{% else %}{{ site.url }}/#{{ book.slug }}{% endif %}{%- endcapture %}
+    {"@type": "ListItem", "position": {{ forloop.index }}, "url": {{ book_url | strip | jsonify }}, "name": {{ book.title | strip | jsonify }}}{% unless forloop.last %},{% endunless %}
+    {%- endfor %}
+  ]
+}
+</script>
+{%- for book in site.books %}
+<script type="application/ld+json">
+{% include book-jsonld.html book=book %}
+</script>
+{%- endfor %}
+{%- endif %}
+{%- if page.collection == "books" %}
+<script type="application/ld+json">
+{% include book-jsonld.html book=page %}
+</script>
+{%- endif %}

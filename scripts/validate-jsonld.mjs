@@ -1,0 +1,154 @@
+#!/usr/bin/env node
+// Validates the JSON-LD structured data on the built homepage (Story 1.5).
+// Usage: node scripts/validate-jsonld.mjs [path/to/index.html]   (default: _site/index.html)
+// Exits non-zero on the first failed check.
+import { readFileSync } from "node:fs";
+import assert from "node:assert/strict";
+
+const SITE_URL = "https://youmustreadthis.com";
+const CURATOR_ID = `${SITE_URL}/#curator`;
+const WEBSITE_ID = `${SITE_URL}/#website`;
+const EXPECTED_BOOKS = 10;
+const EXPECTED_ISBNS = 9;
+
+const file = process.argv[2] ?? "_site/index.html";
+const html = readFileSync(file, "utf8");
+
+let passed = 0;
+function check(label, fn) {
+  try {
+    fn();
+    passed += 1;
+    console.log(`ok   ${label}`);
+  } catch (err) {
+    console.error(`FAIL ${label}\n     ${err.message.split("\n").join("\n     ")}`);
+    process.exit(1);
+  }
+}
+
+const isAbsoluteHttps = (u) => typeof u === "string" && /^https:\/\/[^/]+\//.test(u);
+const nonEmpty = (s) => typeof s === "string" && s.trim().length > 0;
+const assertCuratorRef = (ref, where) => {
+  assert.equal(ref?.["@type"], "Person", `${where}: curator @type`);
+  assert.equal(ref?.["@id"], CURATOR_ID, `${where}: curator @id`);
+  assert.ok(nonEmpty(ref?.name), `${where}: curator name`);
+};
+
+// Extract blocks
+const blockRe = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g;
+const raw = [...html.matchAll(blockRe)].map((m) => m[1]);
+let blocks = [];
+check(`found ${raw.length} application/ld+json blocks in ${file}`, () => {
+  assert.ok(raw.length > 0, "no JSON-LD blocks found");
+});
+check("every block parses as JSON", () => {
+  blocks = raw.map((src, i) => {
+    try {
+      return JSON.parse(src);
+    } catch (err) {
+      throw new Error(`block ${i}: ${err.message}`);
+    }
+  });
+  for (const b of blocks) assert.equal(b["@context"], "https://schema.org", "@context");
+});
+
+// Flatten nodes (top-level objects and @graph members)
+const nodes = blocks.flatMap((b) => (Array.isArray(b["@graph"]) ? b["@graph"] : [b]));
+const ofType = (t) => nodes.filter((n) => n["@type"] === t);
+
+// AC 4: WebSite + Person
+check("WebSite node has @id, name, url, description, publisher, author", () => {
+  const sites = ofType("WebSite");
+  assert.equal(sites.length, 1, "exactly one WebSite node");
+  const w = sites[0];
+  assert.equal(w["@id"], WEBSITE_ID);
+  assert.ok(nonEmpty(w.name), "name");
+  assert.equal(w.url, SITE_URL);
+  assert.ok(nonEmpty(w.description), "description");
+  assertCuratorRef(w.publisher, "WebSite.publisher");
+  assertCuratorRef(w.author, "WebSite.author");
+});
+check("Person (curator) node has @id, name, url, sameAs[]", () => {
+  const people = ofType("Person").filter((p) => p["@id"] === CURATOR_ID);
+  assert.equal(people.length, 1, "exactly one top-level curator Person node");
+  const p = people[0];
+  assert.ok(nonEmpty(p.name), "name");
+  assert.match(p.url, /^https:\/\/\S+$/, "url");
+  assert.ok(Array.isArray(p.sameAs) && p.sameAs.length > 0, "sameAs array");
+  for (const s of p.sameAs) assert.match(s, /^https:\/\//, `sameAs entry ${s}`);
+});
+
+// AC 5: ItemList
+let list;
+check(`ItemList has name, author, itemListOrder, numberOfItems=${EXPECTED_BOOKS}`, () => {
+  const lists = ofType("ItemList");
+  assert.equal(lists.length, 1, "exactly one ItemList");
+  list = lists[0];
+  assert.ok(nonEmpty(list.name), "name");
+  assertCuratorRef(list.author, "ItemList.author");
+  assert.equal(list.itemListOrder, "https://schema.org/ItemListUnordered");
+  assert.equal(list.numberOfItems, EXPECTED_BOOKS);
+});
+check(`ItemList has ${EXPECTED_BOOKS} ListItems with positions 1..${EXPECTED_BOOKS}, url, name`, () => {
+  const items = list.itemListElement;
+  assert.ok(Array.isArray(items), "itemListElement array");
+  assert.equal(items.length, EXPECTED_BOOKS);
+  items.forEach((it, i) => {
+    assert.equal(it["@type"], "ListItem", `item ${i} @type`);
+    assert.equal(it.position, i + 1, `item ${i} position`);
+    assert.ok(isAbsoluteHttps(it.url), `item ${i} url`);
+    assert.ok(nonEmpty(it.name), `item ${i} name`);
+  });
+});
+
+// AC 5: Books
+const books = ofType("Book");
+check(`${EXPECTED_BOOKS} Book nodes with @id=url, name, author Person, absolute image`, () => {
+  assert.equal(books.length, EXPECTED_BOOKS);
+  for (const b of books) {
+    assert.ok(isAbsoluteHttps(b.url), `url ${b.url}`);
+    assert.equal(b["@id"], b.url, `@id equals url for ${b.url}`);
+    assert.ok(nonEmpty(b.name), `name for ${b.url}`);
+    assert.equal(b.author?.["@type"], "Person", `author @type for ${b.url}`);
+    assert.ok(nonEmpty(b.author?.name), `author name for ${b.url}`);
+    assert.equal(b.author.name, b.author.name.trim(), `author name trimmed for ${b.url}`);
+    assert.match(b.image, /^https:\/\/youmustreadthis\.com\/img\/[^/]+$/, `image for ${b.url}`);
+  }
+});
+check(`${EXPECTED_ISBNS} Books carry an isbn (ISBN-10 strings)`, () => {
+  const withIsbn = books.filter((b) => "isbn" in b);
+  assert.equal(withIsbn.length, EXPECTED_ISBNS);
+  for (const b of withIsbn) assert.match(b.isbn, /^\d{9}[\dX]$/, `isbn for ${b.url}`);
+});
+check("every Book has a Review by the curator with plain-text body and 5/5 rating", () => {
+  for (const b of books) {
+    const r = b.review;
+    assert.equal(r?.["@type"], "Review", `review for ${b.url}`);
+    assertCuratorRef(r.author, `Review.author for ${b.url}`);
+    assert.ok(nonEmpty(r.reviewBody), `reviewBody for ${b.url}`);
+    assert.doesNotMatch(r.reviewBody, /<[a-z/][^>]*>|\n/i, `reviewBody plain text for ${b.url}`);
+    assert.equal(r.reviewRating?.["@type"], "Rating", `Rating for ${b.url}`);
+    assert.equal(r.reviewRating.ratingValue, 5, `ratingValue for ${b.url}`);
+    assert.equal(r.reviewRating.bestRating, 5, `bestRating for ${b.url}`);
+  }
+});
+check("ItemList urls/names equal Book urls/names in order", () => {
+  assert.deepEqual(
+    list.itemListElement.map((it) => [it.url, it.name]),
+    books.map((b) => [b.url, b.name]),
+  );
+});
+check("each #<slug> book anchor exists as an id in the HTML, in render order", () => {
+  const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+  const anchors = list.itemListElement.map((it) => {
+    const u = new URL(it.url);
+    if (!u.hash) return null; // book has its own page; no anchor to check
+    return u.hash.slice(1);
+  });
+  for (const a of anchors.filter(Boolean)) assert.ok(ids.includes(a), `id="${a}" missing`);
+  const present = anchors.filter(Boolean);
+  const order = present.map((a) => ids.indexOf(a));
+  assert.deepEqual(order, [...order].sort((x, y) => x - y), "anchor order matches ItemList order");
+});
+
+console.log(`\n${passed} checks passed`);

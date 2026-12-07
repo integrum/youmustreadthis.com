@@ -1,8 +1,24 @@
 title: You Must Read This
 description: You are here because you want to be magnificent. These books will start you on the journey. Choose the one that speaks to you.
 url: https://youmustreadthis.com
+curator:
+  name: Derek Neighbors
+  url: https://derekneighbors.com
+  same_as:
+    - https://twitter.com/dneighbors
+    - https://www.facebook.com/dneighbors
+    - https://www.linkedin.com/in/dneighbors
+    - https://github.com/dneighbors
+    - https://www.instagram.com/derek0108
 collections:
   - books
+
+defaults:
+  - scope:
+      path: ""
+      type: books
+    values:
+      rating: 5
 
 plugins:
   - jekyll-sitemap

@@ -2,6 +2,7 @@
 title: "Extreme Programming Explained: Embrace Change, 2nd Edition"
 author: Kent Beck with Cynthia Andres
 amazon: "https://www.amazon.com/Extreme-Programming-Explained-Embrace-Change/dp/0321278658/"
+isbn: "0321278658"
 image: kent-beck-extreme-programming-explained.jpg
 image_width: 516
 image_height: 648
