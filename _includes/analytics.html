@@ -1,0 +1,27 @@
+{%- comment -%}
+  GA4 tag. Renders only in production and only once `analytics.ga4_measurement_id`
+  is set in _config.yml. Outbound Amazon link clicks fire an `amazon_click` event.
+{%- endcomment -%}
+{%- assign ga4_id = site.analytics.ga4_measurement_id | strip -%}
+{%- if jekyll.environment == "production" and ga4_id != "" -%}
+    <script async src="https://www.googletagmanager.com/gtag/js?id={{ ga4_id | uri_escape }}"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', {{ ga4_id | jsonify }});
+
+      document.addEventListener('click', function (e) {
+        var link = e.target.closest && e.target.closest('a[href]');
+        if (!link) return;
+        var host = link.hostname || '';
+        if (!/(^|\.)(amazon\.[a-z.]+|amzn\.to)$/i.test(host)) return;
+        gtag('event', 'amazon_click', {
+          link_url: link.href,
+          book_title: link.getAttribute('data-book-title') || '',
+          page_path: window.location.pathname,
+          transport_type: 'beacon'
+        });
+      });
+    </script>
+{%- endif -%}

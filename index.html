@@ -58,7 +58,7 @@ twitter:
               <div class="text-gray-900 mt-2">{{ book.content | markdownify }}</div>
               <p class="mt-4 flex flex-wrap gap-x-6 gap-y-2">
                 <a class="font-semibold text-indigo-600 hover:text-indigo-900 hover:underline" href="{{ book.url | relative_url }}">Why you must read "{{ book.title }}"</a>
-                <a class="text-indigo-500 hover:text-indigo-900 hover:underline" href="{{ book.amazon }}">View "{{ book.title }}" on Amazon</a>
+                <a class="text-indigo-500 hover:text-indigo-900 hover:underline" href="{{ book.amazon }}" data-book-title="{{ book.title | escape }}">View "{{ book.title }}" on Amazon</a>
               </p>
             </div>
           </div>
