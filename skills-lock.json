@@ -17,7 +17,9 @@
       "source": "dneighbors/chiron-agent-skills",
       "sourceType": "github",
       "skillPath": "skills/add-shared-skill/SKILL.md",
-      "computedHash": "c68c39f236f1540b9278fd5a686893252c0af1bd8d9c4010a9f1288d935b5b43"
+      "commit": "fb22d766a81a86eb95e8df12b47d65fffd79a415",
+      "installMode": "copy",
+      "computedHash": "26c54f5c20228382838ee568925e4a522053adeafd6bff19364fda9595c5b9b1"
     },
     "ads": {
       "source": "coreyhaines31/marketingskills",
