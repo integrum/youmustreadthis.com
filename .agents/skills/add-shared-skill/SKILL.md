@@ -25,14 +25,22 @@ Derek asks to:
 3. From the target repo root, run:
 
 ```bash
-npx skills add <source> --skill <skill-name> --copy -y
+npx skills add <source> --skill <skill-name> --agent cursor,claude-code --copy -y
 ```
 
-4. Verify `.agents/skills/<skill-name>/SKILL.md` exists as a real file (not a broken external symlink).
-5. Confirm `skills-lock.json` was created or updated.
-6. Show `git status` / diff for the skill files.
-7. Remind Derek: commit `.agents/skills/` and `skills-lock.json` if Cloud Agents or Automations need the skill. Do not commit unless he explicitly asks.
-8. Never edit gtd-life `.cursor/mcp-sync-state.json`, `.cursor/mcp.json.bak-*`, or Vixxo-managed MCP keys.
+4. Ensure Claude Code can see the skill via `.claude/skills/` (relative symlink to the canonical install under `.agents/skills/`):
+
+```bash
+mkdir -p .claude/skills
+ln -sfn "../../.agents/skills/<skill-name>" ".claude/skills/<skill-name>"
+```
+
+   If the skill was installed only under `.agents/skills/` (Cursor default), still create that `.claude/skills` symlink. Do not leave Claude without a path.
+5. Verify `.agents/skills/<skill-name>/SKILL.md` exists as a real file (not a broken external symlink), and `.claude/skills/<skill-name>/SKILL.md` resolves.
+6. Confirm `skills-lock.json` was created or updated.
+7. Show `git status` / diff for the skill files (including `.claude/skills` symlink).
+8. Remind Derek: commit `.agents/skills/`, `.claude/skills/`, and `skills-lock.json` if Cloud Agents or Automations need the skill. Do not commit unless he explicitly asks.
+9. Never edit gtd-life `.cursor/mcp-sync-state.json`, `.cursor/mcp.json.bak-*`, or Vixxo-managed MCP keys.
 
 ## List available Chiron skills
 
@@ -47,3 +55,11 @@ npx skills add dneighbors/chiron-agent-skills --skill <skill-name> -g -y
 ```
 
 Global installs help interactive Cursor/Claude on this Mac. They do not help Cloud Agents. Use project `--copy` for cloud.
+
+## Layout reminder
+
+| Path | Role |
+|------|------|
+| `.agents/skills/<name>/` | Canonical shared skill files (from `npx skills add --copy`) |
+| `.claude/skills/<name>` | Relative symlink → `../../.agents/skills/<name>` for Claude Code |
+| `.cursor/skills/<name>/` | Project-local skills only (not from Chiron); also symlink into `.claude/skills/` when added |
