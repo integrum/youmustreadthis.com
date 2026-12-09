@@ -22,7 +22,7 @@ social:
   links: *social_links  # same list as curator.same_as
 analytics:
   # GA4 measurement ID (G-XXXXXXXXXX). Tag renders only in production builds when set.
-  ga4_measurement_id: ""
+  ga4_measurement_id: "G-L2ECTF7SFP"
 collections:
   books:
     output: true
