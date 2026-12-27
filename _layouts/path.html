@@ -1,0 +1,45 @@
+---
+layout: default
+---
+{%- comment -%}
+  One reading path at /paths/<slug>/: its books in order, each with the path's
+  one-sentence focus. All data comes from the _paths/ doc's front matter.
+{%- endcomment -%}
+<div class="bg-gray-50 bg-gradient-to-b from-gray-50 to-white">
+  <div class="mx-auto max-w-4xl px-4 pt-8 pb-16 sm:pt-16 sm:pb-24">
+    <nav class="text-sm text-gray-500" aria-label="Breadcrumb">
+      <ol class="flex flex-wrap gap-x-2">
+        <li><a class="text-indigo-600 hover:text-indigo-900 hover:underline" href="{{ '/' | relative_url }}">Home</a></li>
+        <li class="before:mr-2 before:content-['/']"><a class="text-indigo-600 hover:text-indigo-900 hover:underline" href="{{ '/paths/' | relative_url }}">Reading Paths</a></li>
+        <li class="before:mr-2 before:content-['/']"><span aria-current="page">{{ page.title | escape }}</span></li>
+      </ol>
+    </nav>
+    <h1 class="mt-8 text-4xl tracking-tight font-extrabold text-gray-900">{{ page.title | escape }}</h1>
+    <p class="mt-4 text-lg text-gray-500">{{ page.intro | escape }}</p>
+    <ol class="mt-12 flex flex-col space-y-12">
+      {%- for rp_item in page.books %}
+      {%- assign rp_book = site.books | where: "slug", rp_item.slug | first %}
+      {%- if rp_book %}
+      <li class="flex items-start" data-path-book="{{ rp_item.slug }}">
+        <a class="w-24 shrink-0 sm:w-36" href="{{ rp_book.url | relative_url }}">
+          <img class="w-full h-auto shadow-md" src="/img/{{ rp_book.image }}" alt="{{ rp_book.title | escape }} by {{ rp_book.author | escape }} book cover" width="{{ rp_book.image_width }}" height="{{ rp_book.image_height }}"{% if forloop.first %} fetchpriority="high"{% else %} loading="lazy"{% endif %} decoding="async">
+        </a>
+        <div class="min-w-0 flex-1 pl-5 sm:pl-8">
+          <p class="text-sm font-semibold uppercase tracking-wide text-indigo-600">Book {{ forloop.index }} of {{ page.books | size }}</p>
+          <h2 class="mt-1 text-2xl font-bold">
+            <a class="hover:text-indigo-600 hover:underline" href="{{ rp_book.url | relative_url }}">{{ rp_book.title | escape }}</a>
+          </h2>
+          <p class="mt-2 font-semibold text-gray-700">{{ rp_book.author | escape }}</p>
+          <p class="mt-2 text-gray-900" data-focus>{{ rp_item.focus | escape }}</p>
+        </div>
+      </li>
+      {%- else %}
+      <li class="font-semibold text-red-600" data-missing-book="{{ rp_item.slug | escape }}">Unknown book: {{ rp_item.slug | escape }}</li>
+      {%- endif %}
+      {%- endfor %}
+    </ol>
+    <p class="mt-12">
+      <a class="font-semibold text-indigo-600 hover:text-indigo-900 hover:underline" href="{{ '/paths/' | relative_url }}">See all reading paths</a>
+    </p>
+  </div>
+</div>
