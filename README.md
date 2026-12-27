@@ -63,11 +63,13 @@ Why you must read it (the blurb shown on the homepage).
 
 Put the cover image in `img/`; `image` is just the file name.
 
-Every book must also be in at least one reading path: add its slug and a one-sentence `focus` to the `books` list of a file in `_paths/` (3 to 5 books per path, in reading order; the site keeps 3 to 4 paths). After `npm run build`, `npm run validate:paths` checks this along with all internal links.
+Every book must also be in at least one reading path: add its slug, a short `topic` (the label shown in the book finder) and a one-sentence `focus` to the `books` list of a file in `_paths/` (3 to 5 books per path, in reading order; the site keeps 3 to 4 paths). After `npm run build`, `npm run validate:paths` checks this along with all internal links, and `npm run validate:library` checks the library and book finder.
 
 ## Project layout
 
 - `index.html` - homepage listing (all markup, Tailwind classes inline)
+- `books/index.html` - book library and finder (`/books/`)
+- `assets/js/library.js` - search, filter and finder behaviour for `/books/`
 - `paths/index.html` - reading paths index (`/paths/`)
 - `_layouts/default.html` - page layout
 - `_layouts/path.html` - one reading path's page

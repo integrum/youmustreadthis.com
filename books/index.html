@@ -1,0 +1,140 @@
+---
+layout: default
+title: Book Library and Finder
+description: "Search every book on the list by title, author or theme, filter by reading path, or answer two questions to find the one to read next."
+---
+{%- comment -%}
+  Everything is rendered here, including every finder result. /assets/js/library.js
+  reveals the controls and shows or hides what the URL asks for; without it, the
+  cards and the data-no-js links are what visitors see.
+{%- endcomment -%}
+{%- assign lib_paths = site.paths | sort: "order" -%}
+{%- capture lib_option_class -%}
+flex cursor-pointer items-center gap-3 rounded-md border border-gray-200 bg-white p-4 text-gray-900 hover:border-indigo-600 has-checked:border-indigo-600 has-checked:bg-indigo-50 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-indigo-600
+{%- endcapture -%}
+{%- capture lib_chip_class -%}
+cursor-pointer rounded-full border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:border-indigo-600 aria-pressed:border-indigo-600 aria-pressed:bg-indigo-600 aria-pressed:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600
+{%- endcapture -%}
+{%- capture lib_button_class -%}
+cursor-pointer rounded-sm font-semibold text-indigo-600 hover:text-indigo-900 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-600
+{%- endcapture -%}
+<div class="bg-gray-50 bg-gradient-to-b from-gray-50 to-white">
+  <div class="mx-auto max-w-4xl px-4 pt-8 pb-16 sm:pt-16 sm:pb-24">
+    <nav class="text-sm text-gray-500" aria-label="Breadcrumb">
+      <ol class="flex flex-wrap gap-x-2">
+        <li><a class="text-indigo-600 hover:text-indigo-900 hover:underline" href="{{ '/' | relative_url }}">Home</a></li>
+        <li class="before:mr-2 before:content-['/']"><span aria-current="page">Books</span></li>
+      </ol>
+    </nav>
+    <h1 class="mt-8 text-4xl tracking-tight font-extrabold text-gray-900">{{ page.title }}</h1>
+    <p class="mt-4 text-lg text-gray-500">Answer two questions to find one book, or search the whole list.</p>
+
+    <section id="finder" class="mt-12 rounded-md border border-gray-200 bg-white p-5 sm:p-8" aria-labelledby="finder-heading">
+      <h2 id="finder-heading" class="text-2xl font-bold text-gray-900">What Should I Read Next?</h2>
+      <div data-no-js>
+        <p class="mt-2 text-gray-500">Choose a goal and start with the first book in its reading path.</p>
+        <ul class="mt-4 grid gap-3 sm:grid-cols-2">
+          {%- for rp in lib_paths %}
+          <li><a class="font-semibold text-indigo-600 hover:text-indigo-900 hover:underline" href="{{ rp.url | relative_url }}">{{ rp.title | escape }}</a></li>
+          {%- endfor %}
+        </ul>
+      </div>
+      <div data-finder-controls hidden>
+        <fieldset class="mt-6" data-finder-goals>
+          <legend class="font-semibold text-gray-900">What is your main goal?</legend>
+          <div class="mt-3 grid gap-3 sm:grid-cols-2">
+            {%- for rp in lib_paths %}
+            <label class="{{ lib_option_class }}"><input class="shrink-0 accent-indigo-600 outline-none" type="radio" name="goal" value="{{ rp.slug }}" autocomplete="off"> {{ rp.title | escape }}</label>
+            {%- endfor %}
+          </div>
+        </fieldset>
+        {%- for rp in lib_paths %}
+        <fieldset class="mt-8" data-finder-goal="{{ rp.slug }}" hidden>
+          <legend class="font-semibold text-gray-900">What do you want to focus on?</legend>
+          <div class="mt-3 grid gap-3 sm:grid-cols-2">
+            {%- for rp_item in rp.books %}
+            {%- assign lib_book = site.books | where: "slug", rp_item.slug | first %}
+            {%- if lib_book %}
+            <label class="{{ lib_option_class }}"><input class="shrink-0 accent-indigo-600 outline-none" type="radio" name="focus-{{ rp.slug }}" value="{{ rp_item.slug }}" autocomplete="off"> {{ rp_item.topic | escape }}</label>
+            {%- else %}
+            <p class="font-semibold text-red-600" data-missing-book="{{ rp_item.slug | escape }}">Unknown book: {{ rp_item.slug | escape }}</p>
+            {%- endif %}
+            {%- endfor %}
+          </div>
+        </fieldset>
+        {%- endfor %}
+        <p class="sr-only" role="status" data-finder-status></p>
+        {%- for rp in lib_paths %}
+        {%- for rp_item in rp.books %}
+        {%- assign lib_book = site.books | where: "slug", rp_item.slug | first %}
+        {%- if lib_book %}
+        <article class="mt-8 flex items-start border-t border-gray-200 pt-8" data-finder-result data-goal="{{ rp.slug }}" data-focus="{{ rp_item.slug }}" hidden>
+          <img class="h-auto w-24 shrink-0 shadow-md sm:w-36" src="/img/{{ lib_book.image }}" alt="{{ lib_book.title | escape }} by {{ lib_book.author | strip | escape }} book cover" width="{{ lib_book.image_width }}" height="{{ lib_book.image_height }}" loading="lazy" decoding="async">
+          <div class="min-w-0 flex-1 pl-5 sm:pl-8">
+            <p class="text-sm font-semibold uppercase tracking-wide text-indigo-600">Read this next</p>
+            <h3 class="mt-1 text-2xl font-bold text-gray-900" data-result-title>{{ lib_book.title | escape }}</h3>
+            <p class="mt-2 font-semibold text-gray-700" data-result-author>{{ lib_book.author | strip | escape }}</p>
+            <p class="mt-2 text-gray-900" data-result-focus>{{ rp_item.focus | escape }}</p>
+            <p class="mt-6">
+              <a class="inline-block rounded-md bg-indigo-600 px-5 py-3 text-base font-medium text-white shadow-sm hover:bg-indigo-700" href="{{ lib_book.url | relative_url }}">Why you must read it</a>
+            </p>
+            <p class="mt-4 text-gray-500">Book {{ forloop.index }} of {{ rp.books | size }} in <a class="text-indigo-600 hover:text-indigo-900 hover:underline" href="{{ rp.url | relative_url }}">{{ rp.title | escape }}</a></p>
+          </div>
+        </article>
+        {%- endif %}
+        {%- endfor %}
+        {%- endfor %}
+        <p class="mt-8" data-finder-reset hidden><button class="{{ lib_button_class }}" type="button">Start over</button></p>
+      </div>
+    </section>
+
+    <section class="mt-16" aria-labelledby="library-heading">
+      <h2 id="library-heading" class="text-2xl font-bold text-gray-900">Browse the Library</h2>
+      <div data-library-controls hidden>
+        <label class="mt-6 block font-semibold text-gray-900" for="library-search">Search by title, author or theme</label>
+        <input id="library-search" class="mt-2 block w-full rounded-md border border-gray-300 bg-white px-4 py-3 text-gray-900 focus-visible:outline-2 focus-visible:outline-indigo-600" type="search" autocomplete="off">
+        <div class="mt-4 flex flex-wrap gap-2" role="group" aria-label="Filter by reading path">
+          <button class="{{ lib_chip_class }}" type="button" data-filter-path="" aria-pressed="true">All</button>
+          {%- for rp in lib_paths %}
+          <button class="{{ lib_chip_class }}" type="button" data-filter-path="{{ rp.slug }}" aria-pressed="false">{{ rp.title | escape }}</button>
+          {%- endfor %}
+        </div>
+      </div>
+      <p class="mt-6 text-sm text-gray-500" role="status" data-library-count>{{ site.books | size }} books</p>
+      <div class="mt-6 rounded-md border border-gray-200 bg-white p-6" data-library-empty hidden>
+        <p class="text-gray-900">No books match this search and filter.</p>
+        <p class="mt-3"><button class="{{ lib_button_class }}" type="button">Clear search and filter</button></p>
+      </div>
+      <ul class="mt-6 grid gap-6 sm:grid-cols-2">
+        {%- for lib_book in site.books %}
+        {%- assign lib_slugs = "" %}
+        {%- assign lib_search = lib_book.title | append: " " | append: lib_book.author %}
+        {%- capture lib_links %}
+          {%- for rp in lib_paths %}
+          {%- assign lib_item = rp.books | where: "slug", lib_book.slug | first %}
+          {%- if lib_item %}
+          {%- assign lib_slugs = lib_slugs | append: " " | append: rp.slug %}
+          {%- assign lib_search = lib_search | append: " " | append: rp.title | append: " " | append: lib_item.topic | append: " " | append: lib_item.focus %}
+            <a class="text-indigo-600 hover:text-indigo-900 hover:underline" href="{{ rp.url | relative_url }}">{{ rp.title | escape }}</a>
+          {%- endif %}
+          {%- endfor %}
+        {%- endcapture %}
+        <li class="flex items-start rounded-md border border-gray-200 bg-white p-5" data-library-book="{{ lib_book.slug }}" data-paths="{{ lib_slugs | strip }}" data-search="{{ lib_search | normalize_whitespace | strip | escape }}">
+          <a class="w-20 shrink-0 sm:w-24" href="{{ lib_book.url | relative_url }}">
+            <img class="w-full h-auto shadow-md" src="/img/{{ lib_book.image }}" alt="{{ lib_book.title | escape }} by {{ lib_book.author | strip | escape }} book cover" width="{{ lib_book.image_width }}" height="{{ lib_book.image_height }}" loading="lazy" decoding="async">
+          </a>
+          <div class="min-w-0 flex-1 pl-5">
+            <h3 class="text-lg font-bold">
+              <a class="hover:text-indigo-600 hover:underline" href="{{ lib_book.url | relative_url }}">{{ lib_book.title | escape }}</a>
+            </h3>
+            <p class="mt-1 font-semibold text-gray-700">{{ lib_book.author | strip | escape }}</p>
+            <p class="mt-3 flex flex-col gap-y-1 text-sm">{{ lib_links }}
+            </p>
+          </div>
+        </li>
+        {%- endfor %}
+      </ul>
+    </section>
+  </div>
+</div>
+<script src="{{ '/assets/js/library.js' | relative_url }}" defer></script>
