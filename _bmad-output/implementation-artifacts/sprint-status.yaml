@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 10-18-2026 22:35
-last_updated: 12-26-2026 18:16
+last_updated: 12-27-2026 10:04
 project: youmustreadthis.com
 project_key: NOKEY
 tracking_system: keeper
@@ -65,4 +65,5 @@ development_status:
   2-3-add-new-books-pipeline-and-first-batch: backlog  # KeeperID: 512 | BenjiID (historical): 1b24763d-4d50-4518-a7e6-a481e8a9f933
   2-4-about-page-and-curator-voice: backlog  # KeeperID: 511 | BenjiID (historical): 33d840cd-4999-4cda-9d97-2904730b4a22
   2-8-build-goal-based-reading-paths: done  # KeeperID: 2379
+  2-9-build-filterable-books-library-and-interactive-book-finder: done  # KeeperID: 2407
   epic-2-retrospective: optional

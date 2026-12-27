@@ -440,3 +440,28 @@ Acceptance criteria:
 - Reconcile `_bmad-output/epics.md` and `_bmad-output/sprint-status.yaml` in the same work PR per the Keeper ledger standard.
 
 Out of scope: adding new books to the catalog, writing long-form copy in Derek's voice, adding or changing Amazon affiliate tags, or merging/deploying without Derek's approval.
+
+### Story 2.9: Build Filterable /books/ Library and Interactive Book Finder
+
+- Story key: `2-9-build-filterable-books-library-and-interactive-book-finder`
+- KeeperID: `2407`
+
+**Acceptance Criteria:**
+
+Triggered by Derek Neighbors' 21 Gun Salute on 12-27-2026.
+
+Why: Story 2.8 (Goal-Based Reading Paths) just merged today, giving the site structured paths and a site-wide header, yet `/books/` still returns a Netlify 404 and visitors have no way to search, filter, or quickly figure out which book to start with. Turning `/books/` into a fast, filterable library with an interactive 2-question "What Should I Read Next?" book finder turns a flat 10-book list into a genuinely useful, shareable discovery product while fixing the live `/books/` 404. (Supersedes the bare index in #2364 once shipped.)
+
+Expect: Eliminates the `/books/` 404, increases pages per session and click-through into book and reading-path pages, and creates a shareable discovery landing page.
+Check on: 01-17-2027
+
+Acceptance criteria:
+- Create `/books/` (`books/index.html` or equivalent Jekyll page) returning HTTP 200 with a clean, responsive Tailwind library view listing all books in `_books/`.
+- Add instant, zero-dependency client-side search (by title, author, or theme) and filter chips tied to the site's existing Reading Paths / topics, with URL query-param state so filtered views can be shared or reloaded.
+- Add an interactive 2-question "What Should I Read Next?" finder widget (accessible from `/books/` and linked from the homepage/header) that asks the visitor's primary goal and preferred focus, then recommends the best matching book from `_books/` plus its Reading Path with direct links to start reading.
+- Use only existing books and verified metadata in `integrum/youmustreadthis.com`; do not invent personal anecdotes or endorsements in Derek's voice.
+- Include `/books/` in `sitemap.xml`, with concise SEO title, meta description, canonical URL, and valid `CollectionPage` / `ItemList` and `BreadcrumbList` JSON-LD.
+- Ensure Jekyll builds cleanly with zero broken internal links, works gracefully without JS (full book list still visible), and matches the site's existing Tailwind design system on mobile and desktop.
+- Reconcile `_bmad-output/planning-artifacts/epics.md`, `_bmad-output/implementation-artifacts/sprint-status.yaml`, and the story file in the same work PR per the Keeper ledger standard.
+
+Out of scope: adding new books not in `_books/`, writing long-form copy in Derek's voice, changing Amazon affiliate tags, or merging/deploying around Keeper's merge gate.
