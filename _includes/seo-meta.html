@@ -1,6 +1,7 @@
 {%- comment -%}
   jekyll-seo-tag output minus its JSON-LD (structured-data.html is the single
   JSON-LD source). Book docs get a custom <title>, a /img/ og:image and og:type book.
+  Reading paths are undated lists, not articles: og:type website, no article:* times.
 {%- endcomment -%}
 {%- if page.collection == "books" -%}
   {%- capture seo_raw -%}{% seo title=false %}{%- endcapture -%}
@@ -28,6 +29,15 @@
 {{ seo_begin | strip }}
 <title>{{ page.title | strip | escape }}{% if page.author %} by {{ page.author | strip | escape }}{% endif %} — Why You Must Read It | {{ site.title | escape }}</title>
 <meta name="author" content="{{ site.author.name | escape }}" />
-{% endif %}
+{% elsif page.collection == "paths" -%}
+  {%- assign seo_out = seo_out | replace: 'og:type" content="article"', 'og:type" content="website"' -%}
+  {%- assign seo_lines = seo_out | newline_to_br | split: '<br />' -%}
+  {%- capture seo_out -%}
+    {%- for line in seo_lines -%}
+      {%- if line contains 'article:published_time' or line contains 'article:modified_time' -%}{%- continue -%}{%- endif -%}
+{{ line | strip }}
+{% endfor -%}
+  {%- endcapture -%}
+{%- endif %}
 {{ seo_out | strip }}
 <!-- End Jekyll SEO tag -->

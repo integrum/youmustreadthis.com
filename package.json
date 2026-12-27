@@ -21,7 +21,8 @@
     "start": "npm run dev",
     "visual:capture": "node scripts/visual-regression/capture.mjs",
     "visual:compare": "node scripts/visual-regression/compare.mjs",
-    "validate:jsonld": "node scripts/validate-jsonld.mjs"
+    "validate:jsonld": "node scripts/validate-jsonld.mjs",
+    "validate:paths": "node scripts/validate-paths.mjs"
   },
   "repository": {
     "type": "git",

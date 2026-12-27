@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 10-18-2026 22:35
-last_updated: 11-07-2026 16:46
+last_updated: 12-26-2026 18:16
 project: youmustreadthis.com
 project_key: NOKEY
 tracking_system: keeper
@@ -59,9 +59,10 @@ development_status:
   1-7-footer-refresh-with-current-year-and-curator-byline: done  # KeeperID: 515 | BenjiID (historical): 8334c891-59c8-41b1-ba35-668c093bc4c8
   epic-1-retrospective: optional
 
-  epic-2: backlog  # KeeperProjectID: 129 | BenjiProjectID (historical): 7bb7c96f-1451-4d8b-8e40-adcb9153dd04
+  epic-2: in-progress  # KeeperProjectID: 129 | BenjiProjectID (historical): 7bb7c96f-1451-4d8b-8e40-adcb9153dd04
   2-1-amazon-associates-tag-wiring-and-disclosure: backlog  # KeeperID: 514 | BenjiID (historical): c343bf98-17bd-4730-9e47-09f909bc52ad
   2-2-per-book-why-read-this-long-form-content: backlog  # KeeperID: 513 | BenjiID (historical): ea6f170f-6ae6-4b58-bb2f-8c0e6a9acc1b
   2-3-add-new-books-pipeline-and-first-batch: backlog  # KeeperID: 512 | BenjiID (historical): 1b24763d-4d50-4518-a7e6-a481e8a9f933
   2-4-about-page-and-curator-voice: backlog  # KeeperID: 511 | BenjiID (historical): 33d840cd-4999-4cda-9d97-2904730b4a22
+  2-8-build-goal-based-reading-paths: done  # KeeperID: 2379
   epic-2-retrospective: optional

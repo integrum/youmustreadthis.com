@@ -414,3 +414,29 @@ So that the recommendations carry authority (E-E-A-T).
 - Homepage hero copy refreshed in Derek's voice
 - Linked from header/footer; included in sitemap
 - Derek approves copy before merge
+
+### Story 2.8: Build Goal-Based Reading Paths
+
+- Story key: `2-8-build-goal-based-reading-paths`
+- KeeperID: `2379`
+
+**Acceptance Criteria:**
+
+Approved by Derek Neighbors on 12-26-2026 to file and queue immediately.
+
+Why: Right now youmustreadthis.com has only a homepage and 10 standalone book pages with no cross-linking between books. Curated, goal-based reading paths turn the catalog into a real discovery product, give visitors an obvious next book to read, improve internal crawl depth (including `/books/pragmatic-programmer/`), and create indexable landing pages for high-intent "best books for X" organic search queries.
+
+Expect: Increases organic search entry points and pages per session by adding indexable reading-path landing pages and cross-links across all 10 books.
+Check on: 01-16-2027
+
+Acceptance criteria:
+- Create a `/paths/` index page and 3 to 4 curated, static Jekyll + Tailwind reading-path pages under `/paths/<slug>/` (for example: Leadership & Management, Engineering Craft, Mindset & Resilience) grouping the existing 10 books into ordered 3-to-5-book reading sequences.
+- Use only the existing books and verified metadata already in `integrum/youmustreadthis.com`; do not invent personal anecdotes or endorsements in Derek's voice.
+- Every book currently in the catalog belongs to at least one reading path, and each book page (`/books/<slug>/`) displays the reading path(s) it belongs to with links to the path page and the next book in the sequence.
+- Link to Reading Paths from the homepage and main site navigation so visitors can browse by goal right away.
+- Each reading-path page includes a concise SEO title and meta description, canonical link, and valid `ItemList` and `BreadcrumbList` JSON-LD structured data.
+- `/paths/` and all `/paths/<slug>/` URLs are included in `sitemap.xml`.
+- Jekyll builds cleanly with zero broken internal links, and layouts render cleanly on mobile and desktop in the site's existing Tailwind visual style.
+- Reconcile `_bmad-output/epics.md` and `_bmad-output/sprint-status.yaml` in the same work PR per the Keeper ledger standard.
+
+Out of scope: adding new books to the catalog, writing long-form copy in Derek's voice, adding or changing Amazon affiliate tags, or merging/deploying without Derek's approval.

@@ -27,6 +27,9 @@ collections:
   books:
     output: true
     permalink: /books/:name/
+  paths:
+    output: true
+    permalink: /paths/:name/
 
 defaults:
   - scope:
@@ -35,6 +38,11 @@ defaults:
     values:
       layout: book
       rating: 5
+  - scope:
+      path: ""
+      type: paths
+    values:
+      layout: path
   - scope:
       path: ""
     values:
