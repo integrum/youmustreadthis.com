@@ -1,16 +1,11 @@
-<!-- bmad:context -->
-<!-- Verified 2026-10-18 against 0ad4cdd. Managed by bmad-project-context; edits inside this block are replaced on refresh. Keep anything you want preserved outside the markers. -->
-
 ## youmustreadthis.com
 
-Derek Neighbors' curated "you must read these books" list. Jekyll 4.4 + Tailwind 4.x static site built by npm scripts, deployed by Netlify from `master`. Planning lives in `_bmad-output/planning-artifacts/epics.md`, tracking in `_bmad-output/implementation-artifacts/sprint-status.yaml`, and each story mirrors a Keeper todo in Area **You Must Read This** (`KeeperAreaID: 29`).
+Derek Neighbors' curated "you must read these books" list. Jekyll 4.4 + Tailwind 4.x static site built by npm scripts, deployed by Netlify from `master`. Epics, stories and their numbers live in Keeper (Area **You Must Read This**, `KeeperAreaID: 29`); nothing in this repository tracks them.
 
 ## Policy
 
 - Never push to `master`; branch + PR only. Netlify deploys `master` on merge, so merging is deploying.
-- Code work needs a Keeper story todo plus matching entries in `epics.md` and `sprint-status.yaml` (story key + `KeeperID`, epic `KeeperProjectID`); never ship orphan work. Use the Keeper MCP (`user-keeper`) to claim and complete todos. Legacy `BenjiID (historical)` / `BenjiProjectID (historical)` fields remain for one cycle as cross-links only.
-- Implement stories with the `bmad-swarm` skill (`.agents/skills/bmad-swarm`), passing the story's `KeeperID`; do not hand-roll an agent run.
-- Never hand-edit installer-managed BMAD files (`_bmad/config.toml`, `_bmad/config.user.toml`, `_bmad/*/config.yaml`, `bmad-*` skills); re-run `npx bmad-method@latest install --action quick-update`, and put overrides in `_bmad/custom/config.toml`.
+- Code work needs a Keeper story todo; never ship orphan work. An agent works from its Keeper brief (`.keeper/brief.md`), which carries the story's number, title, epic and acceptance criteria. Do not keep epic, sprint or story files in this repository.
 
 ## Where things are
 
@@ -39,5 +34,3 @@ Derek Neighbors' curated "you must read these books" list. Jekyll 4.4 + Tailwind
 ## Known pitfalls
 
 - Any new top-level directory that is not site content must be listed in `_config.yml` `exclude:`, or it is copied to `_site/` (HTML/PDF files there would also land in the sitemap).
-
-<!-- /bmad:context -->
