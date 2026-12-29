@@ -3,7 +3,7 @@
 // Usage: node scripts/validate-paths.mjs [site/dir]   (default: _site)
 // Paths and books are discovered from the build. Runs every check, then exits non-zero if any failed.
 import {
-  SITE_URL, bookPages, bookTitle, breadcrumb, check, checkMetadata, decode, finish, hasLink, headingLink, home, items,
+  SITE_URL, attr, bookPages, bookTitle, breadcrumb, check, checkMetadata, decode, finish, hasLink, headingLink, home, items,
   jsonLd, links, navByLabel, pages, pathPages, paths, same, sitemap, slugOf, text, unresolved,
 } from "./built-site.mjs";
 
@@ -67,6 +67,33 @@ check("each book page lists exactly its paths, with position and next book", (fa
         if (!/last book/i.test(text(entry.html))) fail(page.url, `${path.slug}: no last-book message`);
         if (entryLinks.filter((l) => l.href === path.page.url).length < 2) fail(page.url, `${path.slug}: no link back to the path`);
       }
+    }
+  }
+});
+
+check("each book page links every other book, with previous and next in homepage order (Story 1.8)", (fail) => {
+  // Homepage order: the book title headings, top to bottom.
+  const order = [...home.main.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/g)]
+    .map((m) => links(m[1])[0]?.href?.match(/^\/books\/([^/]+)\/$/)?.[1])
+    .filter(Boolean);
+  if (!same([...order].sort(), bookPages.map(slugOf).sort())) fail("/", `homepage lists [${order}], not every book page`);
+  for (const page of bookPages) {
+    const slug = slugOf(page);
+    const others = order.filter((s) => s !== slug);
+    const more = items(page.main, "more-book");
+    if (!same(more.map((m) => m.slug), others)) fail(page.url, `more books are [${more.map((m) => m.slug)}], expected [${others}]`);
+    for (const m of more) {
+      const link = links(m.html)[0];
+      if (link?.href !== `/books/${m.slug}/` || link.text !== bookTitle.get(m.slug))
+        fail(page.url, `"${m.slug}" link is "${link?.text}" (${link?.href})`);
+      if (!/<img\b[^>]*\ssrc="\/img\/[^"]+"/.test(m.html)) fail(page.url, `"${m.slug}" has no cover`);
+    }
+    const at = order.indexOf(slug);
+    const nav = navByLabel(page.main, "Previous and next book");
+    for (const [rel, want] of [["prev", order[at - 1]], ["next", order[at + 1]]]) {
+      const got = nav.match(new RegExp(`<a\\b[^>]*\\sdata-book-nav="${rel}"[^>]*>`))?.[0];
+      const href = got && attr(got, "href");
+      if (href !== (want && `/books/${want}/`)) fail(page.url, `${rel} link is ${href}, expected ${want ?? "none"}`);
     }
   }
 });
