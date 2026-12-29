@@ -59,5 +59,53 @@ layout: default
       </ul>
     </section>
     {%- endif %}
+    {%- comment -%}
+      Navigation to the other book pages, in homepage order (site.books, the
+      order index.html lists them in). Existing titles and covers only.
+    {%- endcomment -%}
+    {%- for mb in site.books %}
+      {%- if mb.slug == page.slug %}
+        {%- assign mb_index = forloop.index0 %}
+      {%- endif %}
+    {%- endfor %}
+    {%- assign mb_prev = nil %}
+    {%- assign mb_next = nil %}
+    {%- if mb_index > 0 %}
+      {%- assign mb_prev_index = mb_index | minus: 1 %}
+      {%- assign mb_prev = site.books[mb_prev_index] %}
+    {%- endif %}
+    {%- assign mb_next_index = mb_index | plus: 1 %}
+    {%- if mb_next_index < site.books.size %}
+      {%- assign mb_next = site.books[mb_next_index] %}
+    {%- endif %}
+    <section class="mt-16 border-t border-gray-200 pt-8" aria-labelledby="more-books-heading">
+      <h2 id="more-books-heading" class="text-2xl font-bold text-gray-900">More books you must read</h2>
+      <nav class="mt-6 flex flex-col gap-4 sm:flex-row sm:justify-between" aria-label="Previous and next book">
+        <p class="sm:w-1/2">
+          {%- if mb_prev %}
+          <span class="block text-sm text-gray-500">Previous book</span>
+          <a class="font-semibold text-indigo-600 hover:text-indigo-900 hover:underline" rel="prev" data-book-nav="prev" href="{{ mb_prev.url | relative_url }}">&larr; {{ mb_prev.title | escape }}</a>
+          {%- endif %}
+        </p>
+        <p class="sm:w-1/2 sm:text-right">
+          {%- if mb_next %}
+          <span class="block text-sm text-gray-500">Next book</span>
+          <a class="font-semibold text-indigo-600 hover:text-indigo-900 hover:underline" rel="next" data-book-nav="next" href="{{ mb_next.url | relative_url }}">{{ mb_next.title | escape }} &rarr;</a>
+          {%- endif %}
+        </p>
+      </nav>
+      <ul class="mt-8 grid grid-cols-2 gap-6 sm:grid-cols-3">
+        {%- for mb in site.books %}
+        {%- unless mb.slug == page.slug %}
+        <li data-more-book="{{ mb.slug }}">
+          <a class="group block text-center" href="{{ mb.url | relative_url }}">
+            <img class="mx-auto h-auto w-32 shadow-md" src="/img/{{ mb.image }}" alt="{{ mb.title | escape }} by {{ mb.author | escape }} book cover" width="{{ mb.image_width }}" height="{{ mb.image_height }}" loading="lazy" decoding="async">
+            <span class="mt-3 block text-sm font-semibold text-indigo-600 group-hover:text-indigo-900 group-hover:underline">{{ mb.title | escape }}</span>
+          </a>
+        </li>
+        {%- endunless %}
+        {%- endfor %}
+      </ul>
+    </section>
   </div>
 </div>
