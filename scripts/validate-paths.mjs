@@ -3,7 +3,7 @@
 // Usage: node scripts/validate-paths.mjs [site/dir]   (default: _site)
 // Paths and books are discovered from the build. Runs every check, then exits non-zero if any failed.
 import {
-  SITE_URL, attr, bookPages, bookTitle, breadcrumb, check, checkMetadata, decode, finish, hasLink, headingLink, home, items,
+  SITE_URL, attr, bookPages, bookTitle, breadcrumb, check, checkBookMetadata, checkMetadata, decode, finish, hasLink, headingLink, home, items,
   jsonLd, links, navByLabel, pages, pathPages, paths, same, sitemap, slugOf, text, unresolved,
 } from "./built-site.mjs";
 
@@ -152,6 +152,10 @@ check("the index lists every path", (fail) => {
 
 check("path and index metadata: title, description, canonical, og:type", (fail) => {
   for (const page of [index, ...pathPages].filter(Boolean)) checkMetadata(page, fail);
+});
+
+check(`all ${bookPages.length} book pages: title, description and their social copies fit a search result`, (fail) => {
+  for (const page of bookPages) checkBookMetadata(page, fail);
 });
 
 check("sitemap.xml lists the index and every path", (fail) => {
