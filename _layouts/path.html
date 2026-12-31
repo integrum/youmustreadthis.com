@@ -3,7 +3,8 @@ layout: default
 ---
 {%- comment -%}
   One reading path at /paths/<slug>/: its books in order, each with the path's
-  one-sentence focus. All data comes from the _paths/ doc's front matter.
+  one-sentence focus, then a link to every other path in site.paths. All data
+  comes from the _paths/ docs' front matter.
 {%- endcomment -%}
 <div class="bg-gray-50 bg-gradient-to-b from-gray-50 to-white">
   <div class="mx-auto max-w-4xl px-4 pt-8 pb-16 sm:pt-16 sm:pb-24">
@@ -38,7 +39,23 @@ layout: default
       {%- endif %}
       {%- endfor %}
     </ol>
-    <p class="mt-12">
+    {%- assign rp_others = site.paths | where_exp: "rp", "rp.url != page.url" | sort: "order" %}
+    {%- if rp_others.size > 0 %}
+    <section class="mt-16 border-t border-gray-200 pt-8" aria-labelledby="other-paths-heading">
+      <h2 id="other-paths-heading" class="text-2xl font-bold text-gray-900">Other reading paths</h2>
+      <ul class="mt-6 grid gap-4 sm:grid-cols-2">
+        {%- for rp in rp_others %}
+        <li class="rounded-md border border-gray-200 bg-white p-5" data-other-path="{{ rp.slug }}">
+          <h3 class="text-lg font-semibold">
+            <a class="text-indigo-600 hover:text-indigo-900 hover:underline" href="{{ rp.url | relative_url }}">{{ rp.title | escape }}</a>
+          </h3>
+          <p class="mt-2 text-gray-900">{{ rp.description | escape }}</p>
+        </li>
+        {%- endfor %}
+      </ul>
+    </section>
+    {%- endif %}
+    <p class="mt-8">
       <a class="font-semibold text-indigo-600 hover:text-indigo-900 hover:underline" href="{{ '/paths/' | relative_url }}">See all reading paths</a>
     </p>
   </div>

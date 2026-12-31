@@ -8,7 +8,8 @@ require "open3"
 #
 # The date is the newest commit to any file that shapes the page's own content or
 # search metadata: its source file, its layout, the SEO includes, and the books or
-# paths it shows. The nav, footer, styles, covers and "More books" links don't count.
+# paths it shows. The nav, footer, styles, covers, "More books" and
+# "Other reading paths" links don't count.
 # A `last_modified_at` in front matter wins.
 #
 # `--first-parent` dates a change by the merge that brought it to master (and so

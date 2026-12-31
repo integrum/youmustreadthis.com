@@ -150,6 +150,25 @@ check("the index lists every path", (fail) => {
   if (!same(got, want)) fail("/paths/", `lists [${got}], expected [${want}]`);
 });
 
+check("each path page links every other path, with its description, and /paths/ (Story 1.18)", (fail) => {
+  // The index cards give the order; the index check above makes sure they are complete.
+  const order = items(index?.main ?? "", "path-card").map((c) => c.slug);
+  for (const { page, slug } of paths) {
+    const others = items(page.main, "other-path");
+    const want = order.filter((s) => s !== slug);
+    if (!same(others.map((o) => o.slug), want)) fail(page.url, `other paths are [${others.map((o) => o.slug)}], expected [${want}]`);
+    for (const other of others) {
+      const target = paths.find((p) => p.slug === other.slug);
+      const link = headingLink(other.html);
+      if (!target || link?.href !== target.page.url || link.text !== target.title) fail(page.url, `"${other.slug}" link is "${link?.text}" (${link?.href})`);
+      const description = text(other.html.match(/<p\b[^>]*>([\s\S]*?)<\/p>/)?.[1] ?? "");
+      if (!description || description !== target?.page.meta("description")) fail(page.url, `"${other.slug}" description is "${description}"`);
+    }
+    // Outside the breadcrumb, so a reader who finishes the path finds it.
+    if (!links(page.main).some((l) => l.href === "/paths/" && l.text === "See all reading paths")) fail(page.url, "no link to /paths/ after the books");
+  }
+});
+
 check("path and index metadata: title, description, canonical, og:type", (fail) => {
   for (const page of [index, ...pathPages].filter(Boolean)) checkMetadata(page, fail);
 });
