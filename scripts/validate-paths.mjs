@@ -162,6 +162,14 @@ check("sitemap.xml lists the index and every path", (fail) => {
   for (const url of ["/paths/", ...pathPages.map((p) => p.url)]) if (!sitemap.has(SITE_URL + url)) fail("/sitemap.xml", `missing ${SITE_URL + url}`);
 });
 
+check("sitemap.xml has a <lastmod> for /books/, /paths/ and every book and path (Story 1.17)", (fail) => {
+  for (const url of ["/books/", "/paths/", ...bookPages.map((p) => p.url), ...pathPages.map((p) => p.url)]) {
+    const lastmod = sitemap.get(SITE_URL + url);
+    if (!lastmod) fail(url, "no <lastmod>");
+    else if (!(Date.parse(lastmod) <= Date.now())) fail(url, `<lastmod> "${lastmod}" is not a past date`);
+  }
+});
+
 check("the homepage body links the index and every path", (fail) => {
   for (const url of ["/paths/", ...pathPages.map((p) => p.url)]) if (!hasLink(home.main, url)) fail("/", `no link to ${url}`);
 });
@@ -179,7 +187,7 @@ check("404.html is noindex, not in the sitemap, and links the homepage and every
   const page = pages.get("/404.html");
   if (!page) return fail("/404.html", "page missing");
   if (page.meta("robots") !== "noindex") fail(page.url, `robots is "${page.meta("robots")}"`);
-  for (const url of sitemap) if (/\/404(\.html|\/)?$/.test(url)) fail("/sitemap.xml", `lists ${url}`);
+  for (const url of sitemap.keys()) if (/\/404(\.html|\/)?$/.test(url)) fail("/sitemap.xml", `lists ${url}`);
   for (const url of ["/", ...bookPages.map((p) => p.url)]) if (!hasLink(page.main, url)) fail(page.url, `no link to ${url}`);
   // It is served at any depth, so a page-relative URL would break.
   for (const m of page.html.matchAll(/\s(?:href|src)="([^"]*)"/g))
