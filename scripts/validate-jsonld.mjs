@@ -1,8 +1,10 @@
 #!/usr/bin/env node
-// Validates the JSON-LD structured data on the built homepage (Story 1.5).
+// Validates the JSON-LD structured data on the built homepage (Story 1.5) and the
+// BreadcrumbList on every book page (Story 1.11), read from books/ next to the homepage file.
 // Usage: node scripts/validate-jsonld.mjs [path/to/index.html]   (default: _site/index.html)
 // Exits non-zero on the first failed check.
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import assert from "node:assert/strict";
 
 const SITE_URL = "https://youmustreadthis.com";
@@ -149,6 +151,33 @@ check("each #<slug> book anchor exists as an id in the HTML, in render order", (
   const present = anchors.filter(Boolean);
   const order = present.map((a) => ids.indexOf(a));
   assert.deepEqual(order, [...order].sort((x, y) => x - y), "anchor order matches ItemList order");
+});
+
+// Story 1.11: book pages
+const booksDir = join(dirname(file), "books");
+check(`${EXPECTED_BOOKS} book pages each have WebSite, Person, their Book and a Home > book BreadcrumbList`, () => {
+  const slugs = readdirSync(booksDir, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name);
+  assert.equal(slugs.length, EXPECTED_BOOKS, "book page count");
+  for (const slug of slugs) {
+    const page = readFileSync(join(booksDir, slug, "index.html"), "utf8");
+    const pageBlocks = [...page.matchAll(blockRe)].map((m) => JSON.parse(m[1]));
+    for (const b of pageBlocks) assert.equal(b["@context"], "https://schema.org", `${slug}: @context`);
+    const pageNodes = pageBlocks.flatMap((b) => b["@graph"] ?? [b]);
+    assert.deepEqual(pageNodes.map((n) => n["@type"]), ["WebSite", "Person", "Book", "BreadcrumbList"], `${slug}: node types`);
+    const canonical = page.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
+    assert.equal(canonical, `${SITE_URL}/books/${slug}/`, `${slug}: canonical`);
+    const book = books.find((b) => b.url === canonical);
+    assert.ok(book, `${slug}: no homepage Book with this url`);
+    assert.deepEqual(pageNodes[2], book, `${slug}: Book differs from the homepage's`);
+    assert.deepEqual(
+      pageNodes[3].itemListElement,
+      [
+        { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
+        { "@type": "ListItem", position: 2, name: book.name, item: canonical },
+      ],
+      `${slug}: BreadcrumbList`,
+    );
+  }
 });
 
 console.log(`\n${passed} checks passed`);
