@@ -1,6 +1,6 @@
 ---
-title: "Daring Greatly: Courage Vulnerable Transforms"
-author: Brene Brown
+title: "Daring Greatly: How the Courage to Be Vulnerable Transforms the Way We Live, Love, Parent, and Lead"
+author: Brené Brown
 amazon: "https://www.amazon.com/Daring-Greatly-Courage-Vulnerable-Transforms/dp/1592408419/"
 isbn: "1592408419"
 image: daring-greatly.jpg

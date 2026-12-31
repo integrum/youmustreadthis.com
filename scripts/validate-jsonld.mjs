@@ -9,7 +9,7 @@ const SITE_URL = "https://youmustreadthis.com";
 const CURATOR_ID = `${SITE_URL}/#curator`;
 const WEBSITE_ID = `${SITE_URL}/#website`;
 const EXPECTED_BOOKS = 10;
-const EXPECTED_ISBNS = 9;
+const EXPECTED_ISBNS = 10;
 
 const file = process.argv[2] ?? "_site/index.html";
 const html = readFileSync(file, "utf8");
