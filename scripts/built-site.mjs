@@ -129,8 +129,12 @@ export function unresolved(href, base) {
   return null;
 }
 
-export const sitemap = new Set(
-  [...readFileSync(join(root, "sitemap.xml"), "utf8").matchAll(/<loc>\s*(.*?)\s*<\/loc>/g)].map((m) => decode(m[1])),
+// Sitemap URL -> its <lastmod>, or undefined when it has none.
+export const sitemap = new Map(
+  [...readFileSync(join(root, "sitemap.xml"), "utf8").matchAll(/<url>([\s\S]*?)<\/url>/g)].map(([, entry]) => [
+    decode(entry.match(/<loc>\s*(.*?)\s*<\/loc>/)[1]),
+    entry.match(/<lastmod>\s*(.*?)\s*<\/lastmod>/)?.[1],
+  ]),
 );
 export const jsonLd = (page) =>
   [...page.source.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
