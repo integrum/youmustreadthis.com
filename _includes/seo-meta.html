@@ -1,6 +1,12 @@
 {%- comment -%}
   jekyll-seo-tag output minus its JSON-LD (structured-data.html is the single
   JSON-LD source). Book docs get a custom <title>, a /img/ og:image and og:type book.
+  Book titles and descriptions are cut to fit a search result: the <title> is the
+  longest of "<Title> by <Author>", "<Title>", "<Title before the colon> by <Author>",
+  "<Title before the colon>" that fits 65 characters with the site name; the
+  description is the blurb's leading sentences that fit 160 characters (or, when
+  those come to under 80 characters, its leading words plus an ellipsis).
+  `npm run validate:paths` checks both.
   Reading paths are undated lists, not articles: og:type website, no article:* times.
 {%- endcomment -%}
 {%- if page.collection == "books" -%}
@@ -17,17 +23,64 @@
     {%- assign seo_out = seo_out | replace: wrong_image, right_image -%}
   {%- endunless -%}{%- endif -%}
   {%- assign seo_out = seo_out | replace: 'og:type" content="article"', 'og:type" content="book"' -%}
+
+  {%- comment -%} Title: the longest form that fits 65 characters with the site name. {%- endcomment -%}
+  {%- assign title_suffix = ' | ' | append: site.title -%}
+  {%- assign title_room = 65 | minus: title_suffix.size -%}
+  {%- assign full_title = page.title | strip -%}
+  {%- assign main_title = full_title | split: ':' | first | strip -%}
+  {%- assign byline = '' -%}
+  {%- if page.author -%}{%- assign byline = page.author | strip | prepend: ' by ' -%}{%- endif -%}
+  {%- assign title_forms = full_title | append: byline | append: '@@' | append: full_title | append: '@@' | append: main_title | append: byline | split: '@@' -%}
+  {%- assign book_title = main_title -%}
+  {%- for form in title_forms -%}
+    {%- if form.size <= title_room -%}{%- assign book_title = form -%}{%- break -%}{%- endif -%}
+  {%- endfor -%}
+
+  {%- comment -%} Description: whole leading sentences of the blurb, 160 characters at most. {%- endcomment -%}
+  {%- assign blurb = page.description | default: page.excerpt | strip_html | normalize_whitespace | strip -%}
+  {%- assign book_description = blurb -%}
+  {%- if blurb.size > 160 -%}
+    {%- assign book_description = '' -%}
+    {%- assign sentences = blurb | replace: '. ', '.@@' | replace: '? ', '?@@' | replace: '! ', '!@@' | split: '@@' -%}
+    {%- for sentence in sentences -%}
+      {%- assign longer = book_description | append: ' ' | append: sentence | strip -%}
+      {%- if longer.size > 160 -%}{%- break -%}{%- endif -%}
+      {%- assign book_description = longer -%}
+    {%- endfor -%}
+    {%- if book_description.size < 80 -%}
+      {%- assign book_description = '' -%}
+      {%- assign words = blurb | split: ' ' -%}
+      {%- for word in words -%}
+        {%- assign longer = book_description | append: ' ' | append: word | strip -%}
+        {%- if longer.size > 159 -%}{%- break -%}{%- endif -%}
+        {%- assign book_description = longer -%}
+      {%- endfor -%}
+      {%- assign book_description = book_description | append: '…' -%}
+    {%- endif -%}
+  {%- endif -%}
+
   {%- assign seo_lines = seo_out | newline_to_br | split: '<br />' -%}
   {%- capture seo_out -%}
     {%- for line in seo_lines -%}
       {%- if line contains 'twitter:creator' or line contains 'article:published_time' or line contains 'article:modified_time' or line contains 'name="author"' -%}{%- continue -%}{%- endif -%}
+      {%- if line contains 'og:title' -%}
+<meta property="og:title" content="{{ book_title | escape }}" />
+      {%- elsif line contains 'twitter:title' -%}
+<meta name="twitter:title" content="{{ book_title | escape }}" />
+      {%- elsif line contains 'og:description' -%}
+<meta name="twitter:description" property="og:description" content="{{ book_description | escape }}" />
+      {%- elsif line contains 'name="description"' -%}
+<meta name="description" content="{{ book_description | escape }}" />
+      {%- else -%}
 {{ line | strip }}
+      {%- endif %}
 {% endfor -%}
   {%- endcapture -%}
   {%- assign seo_begin = seo_out | split: '-->' | first | append: '-->' -%}
   {%- assign seo_out = seo_out | remove_first: seo_begin | strip -%}
 {{ seo_begin | strip }}
-<title>{{ page.title | strip | escape }}{% if page.author %} by {{ page.author | strip | escape }}{% endif %} — Why You Must Read It | {{ site.title | escape }}</title>
+<title>{{ book_title | append: title_suffix | escape }}</title>
 <meta name="author" content="{{ site.author.name | escape }}" />
 {% elsif page.collection == "paths" -%}
   {%- assign seo_out = seo_out | replace: 'og:type" content="article"', 'og:type" content="website"' -%}

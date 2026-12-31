@@ -151,6 +151,36 @@ export function checkMetadata(page, fail) {
   for (const tag of page.metas) if (/"article:/.test(tag)) fail(page.url, `unexpected ${tag}`);
 }
 
+// Title, description and their social copies on a book page: short enough for a search result.
+const BOOK_TITLE_MAX = 65;
+const BOOK_DESCRIPTION_MAX = 160;
+export function checkBookMetadata(page, fail) {
+  const length = (s) => [...s].length;
+  const description = page.meta("description") ?? "";
+  const name = page.title.endsWith(TITLE_SUFFIX) ? page.title.slice(0, -TITLE_SUFFIX.length) : page.title;
+  const mainTitle = (bookTitle.get(slugOf(page)) ?? "").split(":")[0].trim();
+  if (!page.title.endsWith(TITLE_SUFFIX)) fail(page.url, `title "${page.title}" lacks "${TITLE_SUFFIX}"`);
+  if (length(page.title) > BOOK_TITLE_MAX) fail(page.url, `title is ${length(page.title)} characters: "${page.title}"`);
+  if (!mainTitle || !page.title.startsWith(mainTitle)) fail(page.url, `title "${page.title}" does not start with the book title "${mainTitle}"`);
+  for (const key of ["og:title", "twitter:title"]) {
+    if (page.meta(key) !== name) fail(page.url, `${key} is "${page.meta(key)}", expected "${name}"`);
+  }
+  if (!description) fail(page.url, "no description");
+  if (length(description) > BOOK_DESCRIPTION_MAX) fail(page.url, `description is ${length(description)} characters: "${description}"`);
+  // The description is the blurb's own words: whole sentences, or whole words and an ellipsis.
+  const blurb = text(page.main);
+  const words = description.replace(/…$/, "");
+  const at = blurb.indexOf(words);
+  if (at < 0) fail(page.url, `description is not taken from the blurb: "${description}"`);
+  else if (/\S/.test(blurb[at + words.length] ?? " ")) fail(page.url, `description is cut inside a word: "${description}"`);
+  for (const key of ["og:description", "twitter:description"]) {
+    if (page.meta(key) !== description) fail(page.url, `${key} differs from the meta description`);
+  }
+  for (const o of pages.values()) {
+    if (o !== page && o.title === page.title) fail(page.url, `title also used by ${o.url}: "${page.title}"`);
+  }
+}
+
 export function finish() {
   console.log(`\n${passed} checks passed, ${failed} failed`);
   if (failed) process.exit(1);
