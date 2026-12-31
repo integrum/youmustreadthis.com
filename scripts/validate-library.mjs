@@ -152,7 +152,7 @@ check("without JavaScript: controls are hidden, cards and path links are not", (
 check(`only /books/ loads ${SCRIPT}`, (fail) => {
   if (!existsSync(join(root, SCRIPT))) fail(SCRIPT, "file missing");
   for (const page of pages.values())
-    if (page.html.includes(`src="${SCRIPT}"`) !== (page === library)) fail(page.url, page === library ? "script missing" : "loads the script");
+    if (page.html.includes(`src="${SCRIPT}?v=`) !== (page === library)) fail(page.url, page === library ? "script missing" : "loads the script");
 });
 
 check("the homepage and book pages link the library", (fail) => {

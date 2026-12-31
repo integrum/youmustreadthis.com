@@ -187,6 +187,13 @@ check("404.html is noindex, not in the sitemap, and links the homepage and every
   for (const other of pages.values()) if (other !== page && other.meta("robots")) fail(other.url, "unexpected robots meta");
 });
 
+// /assets/* is cached for a week (netlify.toml), so an unversioned URL would outlive a deploy.
+check("every /assets/ URL carries a build version", (fail) => {
+  for (const page of pages.values())
+    for (const m of page.html.matchAll(/\s(?:href|src)="(\/assets\/[^"]*)"/g))
+      if (!/\?v=\d+$/.test(m[1])) fail(page.url, `unversioned "${m[1]}"`);
+});
+
 check("every internal href, src and fragment resolves", (fail) => {
   for (const page of pages.values()) {
     const urls = new Set([...page.html.matchAll(/\s(?:href|src)=(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/g)].map((m) => decode(m[1] ?? m[2] ?? m[3])));
