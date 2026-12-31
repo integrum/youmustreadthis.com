@@ -22,7 +22,7 @@ layout: default
       {%- if rp_book %}
       <li class="flex items-start" data-path-book="{{ rp_item.slug }}">
         <a class="w-24 shrink-0 sm:w-36" href="{{ rp_book.url | relative_url }}">
-          <img class="w-full h-auto shadow-md" src="/img/{{ rp_book.image }}" alt="{{ rp_book.title | escape }} by {{ rp_book.author | escape }} book cover" width="{{ rp_book.image_width }}" height="{{ rp_book.image_height }}"{% if forloop.first %} fetchpriority="high"{% else %} loading="lazy"{% endif %} decoding="async">
+          {% include book-cover.html book=rp_book slot="list" class="w-full h-auto shadow-md" priority=forloop.first %}
         </a>
         <div class="min-w-0 flex-1 pl-5 sm:pl-8">
           <p class="text-sm font-semibold uppercase tracking-wide text-indigo-600">Book {{ forloop.index }} of {{ page.books | size }}</p>

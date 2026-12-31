@@ -3,7 +3,7 @@
 // Usage: node scripts/validate-paths.mjs [site/dir]   (default: _site)
 // Paths and books are discovered from the build. Runs every check, then exits non-zero if any failed.
 import {
-  SITE_URL, attr, bookPages, bookTitle, breadcrumb, check, checkBookMetadata, checkMetadata, decode, finish, hasLink, headingLink, home, items,
+  IMAGE_CDN, SITE_URL, attr, bookPages, bookTitle, breadcrumb, check, checkBookMetadata, checkMetadata, covers, decode, finish, hasLink, headingLink, home, items,
   jsonLd, links, navByLabel, pages, pathPages, paths, same, sitemap, slugOf, text, unresolved,
 } from "./built-site.mjs";
 
@@ -86,7 +86,7 @@ check("each book page links every other book, with previous and next in homepage
       const link = links(m.html)[0];
       if (link?.href !== `/books/${m.slug}/` || link.text !== bookTitle.get(m.slug))
         fail(page.url, `"${m.slug}" link is "${link?.text}" (${link?.href})`);
-      if (!/<img\b[^>]*\ssrc="\/img\/[^"]+"/.test(m.html)) fail(page.url, `"${m.slug}" has no cover`);
+      if (covers(m.html).length !== 1) fail(page.url, `"${m.slug}" has no cover`);
     }
     const at = order.indexOf(slug);
     const nav = navByLabel(page.main, "Previous and next book");
@@ -193,6 +193,37 @@ check("every internal href, src and fragment resolves", (fail) => {
     for (const url of urls) {
       const problem = unresolved(url, page.url);
       if (problem) fail(page.url, problem);
+    }
+  }
+});
+
+// Production builds serve covers through Netlify Image CDN; other builds use the original files.
+const viaCdn = covers(home.main).some((tag) => attr(tag, "srcset"));
+check(`every cover has its size and ${viaCdn ? "a WebP srcset from the image CDN" : "its original file (not a production build)"}`, (fail) => {
+  for (const page of pages.values()) {
+    for (const tag of covers(page.html)) {
+      const src = attr(tag, "src");
+      const width = Number(attr(tag, "width"));
+      if (!width || !Number(attr(tag, "height"))) fail(page.url, `no width or height: ${tag}`);
+      if (!viaCdn) {
+        if (!/^\/img\/[^/]+$/.test(src) || attr(tag, "srcset")) fail(page.url, `not the original file: ${tag}`);
+        continue;
+      }
+      if (!attr(tag, "sizes")) fail(page.url, `no sizes: ${tag}`);
+      const candidates = (attr(tag, "srcset") ?? "").split(", ").map((c) => c.split(" "));
+      if (!candidates.some(([url]) => url === src)) fail(page.url, `src is not in srcset: ${tag}`);
+      const file = new URL(src, SITE_URL).searchParams.get("url");
+      let last = 0;
+      for (const [url, descriptor] of candidates) {
+        const u = new URL(url, SITE_URL);
+        const w = Number(u.searchParams.get("w"));
+        if (u.pathname !== IMAGE_CDN || u.searchParams.get("fm") !== "webp" || !file?.startsWith("/img/") || u.searchParams.get("url") !== file)
+          fail(page.url, `unexpected srcset URL ${url}`);
+        // The CDN never enlarges, so a descriptor above the original width would be false.
+        if (descriptor !== `${w}w` || w <= last || w > width) fail(page.url, `bad srcset width ${descriptor} for ${url}`);
+        last = w;
+        if (unresolved(url, page.url)) fail(page.url, unresolved(url, page.url));
+      }
     }
   }
 });

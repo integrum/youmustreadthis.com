@@ -101,6 +101,11 @@ export const paths = pathPages.map((page) => ({
   books: items(page.main, "path-book"),
 }));
 
+// Every book cover <img> tag in some markup (the alt text ends in "book cover").
+export const covers = (html) =>
+  [...html.matchAll(/<img\b[^>]*>/g)].map((m) => m[0]).filter((tag) => attr(tag, "alt")?.endsWith(" book cover"));
+export const IMAGE_CDN = "/.netlify/images";
+
 // Returns a problem string for a URL that does not resolve in the build, else null.
 export function unresolved(href, base) {
   let u;
@@ -110,6 +115,8 @@ export function unresolved(href, base) {
     return `invalid URL "${href}"`;
   }
   if (u.host !== new URL(SITE_URL).host) return null;
+  // Netlify Image CDN exists only on Netlify: check the file it reads.
+  if (u.pathname === IMAGE_CDN) return unresolved(u.searchParams.get("url") ?? "", base);
   const path = decodeURIComponent(u.pathname);
   let file = join(root, path);
   if (existsSync(file) && statSync(file).isDirectory()) file = join(file, "index.html");
