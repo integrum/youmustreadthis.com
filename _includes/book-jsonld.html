@@ -1,6 +1,8 @@
 {%- comment -%}
   One schema.org Book object (no <script> wrapper) for include.book.
   Book URL: the doc's own page when its collection has output, else the homepage anchor.
+  Authors: the `author` byline split at commas, "and", "with" and "&", one Person each;
+  a single author is a Person object, several are an array in byline order.
 {%- endcomment -%}
 {%- assign b = include.book -%}
 {%- assign b_collection = site.collections | where: "label", b.collection | first -%}
@@ -8,13 +10,24 @@
 {%- assign book_url = book_url | strip -%}
 {%- assign book_image = '/img/' | append: b.image | absolute_url -%}
 {%- assign book_blurb = b.content | markdownify | strip_html | normalize_whitespace | strip -%}
+{%- assign book_authors = b.author | normalize_whitespace | replace: ' and ', ',' | replace: ' with ', ',' | replace: ' & ', ',' | split: ',' -%}
+{%- assign author_count = 0 -%}
+{%- capture author_json -%}
+  {%- for book_author in book_authors -%}
+    {%- assign author_name = book_author | strip -%}
+    {%- if author_name == '' -%}{%- continue -%}{%- endif -%}
+    {%- if author_count > 0 -%}, {% endif -%}
+    {%- assign author_count = author_count | plus: 1 -%}
+    {"@type": "Person", "name": {{ author_name | jsonify }}}
+  {%- endfor -%}
+{%- endcapture -%}
 {
   "@context": "https://schema.org",
   "@type": "Book",
   "@id": {{ book_url | jsonify }},
   "url": {{ book_url | jsonify }},
   "name": {{ b.title | strip | jsonify }},
-  "author": {"@type": "Person", "name": {{ b.author | strip | jsonify }}},
+  "author": {% if author_count > 1 %}[{{ author_json }}]{% else %}{{ author_json }}{% endif %},
   {%- if b.isbn %}
   "isbn": {{ b.isbn | strip | jsonify }},
   {%- endif %}

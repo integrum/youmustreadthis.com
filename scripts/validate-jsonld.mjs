@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Validates the JSON-LD structured data on the built homepage (Story 1.5) and the
-// BreadcrumbList on every book page (Story 1.11), read from books/ next to the homepage file.
+// BreadcrumbList and author Persons on every book page (Stories 1.11, 1.16), read from books/ next to the homepage file.
 // Usage: node scripts/validate-jsonld.mjs [path/to/index.html]   (default: _site/index.html)
 // Exits non-zero on the first failed check.
 import { readdirSync, readFileSync } from "node:fs";
@@ -105,15 +105,19 @@ check(`ItemList has ${EXPECTED_BOOKS} ListItems with positions 1..${EXPECTED_BOO
 
 // AC 5: Books
 const books = ofType("Book");
-check(`${EXPECTED_BOOKS} Book nodes with @id=url, name, author Person, absolute image`, () => {
+check(`${EXPECTED_BOOKS} Book nodes with @id=url, name, author Person(s), absolute image`, () => {
   assert.equal(books.length, EXPECTED_BOOKS);
   for (const b of books) {
     assert.ok(isAbsoluteHttps(b.url), `url ${b.url}`);
     assert.equal(b["@id"], b.url, `@id equals url for ${b.url}`);
     assert.ok(nonEmpty(b.name), `name for ${b.url}`);
-    assert.equal(b.author?.["@type"], "Person", `author @type for ${b.url}`);
-    assert.ok(nonEmpty(b.author?.name), `author name for ${b.url}`);
-    assert.equal(b.author.name, b.author.name.trim(), `author name trimmed for ${b.url}`);
+    if (Array.isArray(b.author)) assert.ok(b.author.length > 1, `single author is not an array for ${b.url}`);
+    for (const a of [b.author].flat()) {
+      assert.equal(a?.["@type"], "Person", `author @type for ${b.url}`);
+      assert.ok(nonEmpty(a.name), `author name for ${b.url}`);
+      assert.equal(a.name, a.name.trim(), `author name trimmed for ${b.url}`);
+      assert.doesNotMatch(a.name, /[,&]|\b(and|with)\b/, `one name per author Person for ${b.url}`);
+    }
     assert.match(b.image, /^https:\/\/youmustreadthis\.com\/img\/[^/]+$/, `image for ${b.url}`);
   }
 });
@@ -169,6 +173,14 @@ check(`${EXPECTED_BOOKS} book pages each have WebSite, Person, their Book and a 
     const book = books.find((b) => b.url === canonical);
     assert.ok(book, `${slug}: no homepage Book with this url`);
     assert.deepEqual(pageNodes[2], book, `${slug}: Book differs from the homepage's`);
+    // Story 1.16: the Person names, in order, are the visible byline without its separators
+    const byline = page.match(/<\/h1>\s*<p\b[^>]*>\s*by ([^<]*)<\/p>/)?.[1];
+    assert.ok(nonEmpty(byline), `${slug}: visible byline`);
+    assert.deepEqual(
+      [book.author].flat().map((a) => a.name),
+      byline.split(/,|&amp;|&|\band\b|\bwith\b/).map((name) => name.trim()).filter(Boolean),
+      `${slug}: author Persons differ from the byline`,
+    );
     assert.deepEqual(
       pageNodes[3].itemListElement,
       [
