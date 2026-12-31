@@ -1,0 +1,16 @@
+{%- comment -%}
+  Cover + title link to every book in homepage order, minus the current book
+  page's own book. Used by _layouts/book.html and 404.html.
+{%- endcomment -%}
+<ul class="mt-8 grid grid-cols-2 gap-6 sm:grid-cols-3">
+  {%- for mb in site.books %}
+  {%- unless mb.slug == page.slug %}
+  <li data-more-book="{{ mb.slug }}">
+    <a class="group block text-center" href="{{ mb.url | relative_url }}">
+      <img class="mx-auto h-auto w-32 shadow-md" src="/img/{{ mb.image }}" alt="{{ mb.title | escape }} by {{ mb.author | escape }} book cover" width="{{ mb.image_width }}" height="{{ mb.image_height }}" loading="lazy" decoding="async">
+      <span class="mt-3 block text-sm font-semibold text-indigo-600 group-hover:text-indigo-900 group-hover:underline">{{ mb.title | escape }}</span>
+    </a>
+  </li>
+  {%- endunless %}
+  {%- endfor %}
+</ul>
