@@ -1,0 +1,53 @@
+name: Site checks
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Build and validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # _plugins/last_modified.rb dates pages from the full git history.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: .ruby-version
+          bundler-cache: true
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      # Same environment as the Netlify build, so the checks see the HTML that ships.
+      - name: Build
+        id: build
+        run: npm run build
+        env:
+          JEKYLL_ENV: production
+
+      # Each validator runs even when an earlier one fails, so one run reports every problem.
+      - name: Validate JSON-LD
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: npm run validate:jsonld
+
+      - name: Validate library
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: npm run validate:library
+
+      - name: Validate paths
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: npm run validate:paths

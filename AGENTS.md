@@ -28,7 +28,8 @@ Derek Neighbors' curated "you must read these books" list. Jekyll 4.4 + Tailwind
 - Local dev: `npm run dev` (`jekyll serve --watch --livereload` on port 4000 plus `tailwindcss --watch=always`); `_config.yml` `keep_files: [assets/css]` stops Jekyll regeneration from deleting the CSS.
 - Netlify runs `JEKYLL_ENV=production npm run build`; analytics only renders when `jekyll.environment == "production"`.
 - Pinned runtimes: Node 22 (`.nvmrc`, `package.json` engines, `netlify.toml` `NODE_VERSION`) and Ruby 3.4.x (`.ruby-version`, kept identical to `netlify.toml` `RUBY_VERSION`); Jekyll 4.4, Tailwind 4.x (`tailwindcss` + `@tailwindcss/cli`). Use these locally (e.g. `mise exec node@22 ruby@3.4.11 -- ...`), not the system defaults.
-- There is no test suite; verify by building and checking `_site/` (and the Netlify deploy preview). Story 0.7 added Playwright pixel-diff scripts under `scripts/visual-regression/` and baselines under `docs/visual-baseline/`.
+- CI: `.github/workflows/site-checks.yml` runs a production build and the three `validate:*` scripts on every pull request and push to `master`; add a step there for any new validator.
+- There is no unit test suite; verify by building, running the validators and checking `_site/` (and the Netlify deploy preview). Story 0.7 added Playwright pixel-diff scripts under `scripts/visual-regression/` and baselines under `docs/visual-baseline/`.
 
 ## Conventions that differ from defaults
 
