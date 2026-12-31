@@ -175,6 +175,18 @@ check(`all ${pages.size} pages have the main nav and footer links`, (fail) => {
   }
 });
 
+check("404.html is noindex, not in the sitemap, and links the homepage and every book (Story 1.9)", (fail) => {
+  const page = pages.get("/404.html");
+  if (!page) return fail("/404.html", "page missing");
+  if (page.meta("robots") !== "noindex") fail(page.url, `robots is "${page.meta("robots")}"`);
+  for (const url of sitemap) if (/\/404(\.html|\/)?$/.test(url)) fail("/sitemap.xml", `lists ${url}`);
+  for (const url of ["/", ...bookPages.map((p) => p.url)]) if (!hasLink(page.main, url)) fail(page.url, `no link to ${url}`);
+  // It is served at any depth, so a page-relative URL would break.
+  for (const m of page.html.matchAll(/\s(?:href|src)="([^"]*)"/g))
+    if (!/^(\/|#|https?:)/.test(m[1])) fail(page.url, `relative URL "${m[1]}"`);
+  for (const other of pages.values()) if (other !== page && other.meta("robots")) fail(other.url, "unexpected robots meta");
+});
+
 check("every internal href, src and fragment resolves", (fail) => {
   for (const page of pages.values()) {
     const urls = new Set([...page.html.matchAll(/\s(?:href|src)=(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/g)].map((m) => decode(m[1] ?? m[2] ?? m[3])));

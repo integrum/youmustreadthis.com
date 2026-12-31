@@ -1,0 +1,21 @@
+---
+layout: default
+title: Page Not Found
+description: "This page was not found. Go to the homepage or choose one of the books on the list."
+permalink: /404.html
+robots: noindex
+sitemap: false
+---
+{%- comment -%} Netlify serves this file, with status 404, for every unknown path. Keep links root-relative. {%- endcomment -%}
+<div class="bg-gray-50 bg-gradient-to-b from-gray-50 to-white">
+  <div class="mx-auto max-w-4xl px-4 pt-8 pb-16 sm:pt-16 sm:pb-24">
+    <h1 class="text-4xl tracking-tight font-extrabold text-gray-900">Page not found</h1>
+    <p class="mt-4">
+      <a class="font-semibold text-indigo-600 hover:text-indigo-900 hover:underline" href="{{ '/' | relative_url }}">Go to the homepage</a>
+    </p>
+    <section class="mt-12 border-t border-gray-200 pt-8" aria-labelledby="all-books-heading">
+      <h2 id="all-books-heading" class="text-2xl font-bold text-gray-900">Books</h2>
+      {% include book-grid.html %}
+    </section>
+  </div>
+</div>
