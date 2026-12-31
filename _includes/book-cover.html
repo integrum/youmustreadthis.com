@@ -1,0 +1,44 @@
+{%- comment -%}
+  The only place a book cover <img> is built.
+    book      the _books/ document
+    class     the img classes
+    slot      displayed size, which must match the classes around the img:
+                feature  192px from sm up; below it, up to the full column (home and book pages)
+                list     96px, 144px from sm up (reading paths, finder results)
+                library  80px, 96px from sm up (/books/ cards)
+                grid     128px (book-grid.html)
+    priority  true for the first cover on the page (the LCP element); others load lazily
+  Production builds serve WebP through Netlify Image CDN at 1x and 2x of the
+  displayed sizes; /.netlify/images does not exist locally, so other builds use
+  the original file (as does a book without image_width). The CDN never enlarges, so widths stop at image_width: a
+  larger "w" descriptor would be false and shrink the "feature" covers, whose
+  mobile width depends on the image's natural width.
+{%- endcomment -%}
+{%- assign cover = include.book -%}
+{%- assign cover_src = '/img/' | append: cover.image -%}
+{%- assign cover_srcset = '' -%}
+{%- if jekyll.environment == "production" and cover.image_width -%}
+  {%- case include.slot -%}
+    {%- when 'feature' -%}
+      {%- assign cover_widths = '192,384,768' | split: ',' -%}
+      {%- capture cover_sizes -%}(min-width: 640px) 192px, min(100vw - 2rem, {{ cover.image_width }}px){%- endcapture -%}
+    {%- when 'list' -%}
+      {%- assign cover_widths = '96,144,192,288' | split: ',' -%}
+      {%- assign cover_sizes = '(min-width: 640px) 144px, 96px' -%}
+    {%- when 'library' -%}
+      {%- assign cover_widths = '80,96,160,192' | split: ',' -%}
+      {%- assign cover_sizes = '(min-width: 640px) 96px, 80px' -%}
+    {%- when 'grid' -%}
+      {%- assign cover_widths = '128,256' | split: ',' -%}
+      {%- assign cover_sizes = '128px' -%}
+  {%- endcase -%}
+  {%- assign cover_cdn = '/.netlify/images?url=/img/' | append: cover.image | append: '&w=' -%}
+  {%- for cover_width in cover_widths -%}
+    {%- assign cover_w = cover_width | plus: 0 | at_most: cover.image_width -%}
+    {%- assign cover_src = cover_cdn | append: cover_w | append: '&fm=webp&q=60' -%}
+    {%- unless forloop.first -%}{%- assign cover_srcset = cover_srcset | append: ', ' -%}{%- endunless -%}
+    {%- assign cover_srcset = cover_srcset | append: cover_src | append: ' ' | append: cover_w | append: 'w' -%}
+    {%- if cover_w == cover.image_width -%}{%- break -%}{%- endif -%}
+  {%- endfor -%}
+{%- endif -%}
+<img class="{{ include.class }}" src="{{ cover_src | escape }}"{% if cover_srcset != '' %} srcset="{{ cover_srcset | escape }}" sizes="{{ cover_sizes }}"{% endif %} alt="{{ cover.title | escape }} by {{ cover.author | strip | escape }} book cover" width="{{ cover.image_width }}" height="{{ cover.image_height }}"{% if include.priority %} fetchpriority="high"{% else %} loading="lazy"{% endif %} decoding="async">

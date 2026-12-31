@@ -69,7 +69,7 @@ cursor-pointer rounded-sm font-semibold text-indigo-600 hover:text-indigo-900 ho
         {%- assign lib_book = site.books | where: "slug", rp_item.slug | first %}
         {%- if lib_book %}
         <article class="mt-8 flex items-start border-t border-gray-200 pt-8" data-finder-result data-goal="{{ rp.slug }}" data-focus="{{ rp_item.slug }}" hidden>
-          <img class="h-auto w-24 shrink-0 shadow-md sm:w-36" src="/img/{{ lib_book.image }}" alt="{{ lib_book.title | escape }} by {{ lib_book.author | strip | escape }} book cover" width="{{ lib_book.image_width }}" height="{{ lib_book.image_height }}" loading="lazy" decoding="async">
+          {% include book-cover.html book=lib_book slot="list" class="h-auto w-24 shrink-0 shadow-md sm:w-36" %}
           <div class="min-w-0 flex-1 pl-5 sm:pl-8">
             <p class="text-sm font-semibold uppercase tracking-wide text-indigo-600">Read this next</p>
             <h3 class="mt-1 text-2xl font-bold text-gray-900" data-result-title>{{ lib_book.title | escape }}</h3>
@@ -121,7 +121,7 @@ cursor-pointer rounded-sm font-semibold text-indigo-600 hover:text-indigo-900 ho
         {%- endcapture %}
         <li class="flex items-start rounded-md border border-gray-200 bg-white p-5" data-library-book="{{ lib_book.slug }}" data-paths="{{ lib_slugs | strip }}" data-search="{{ lib_search | normalize_whitespace | strip | escape }}">
           <a class="w-20 shrink-0 sm:w-24" href="{{ lib_book.url | relative_url }}">
-            <img class="w-full h-auto shadow-md" src="/img/{{ lib_book.image }}" alt="{{ lib_book.title | escape }} by {{ lib_book.author | strip | escape }} book cover" width="{{ lib_book.image_width }}" height="{{ lib_book.image_height }}" loading="lazy" decoding="async">
+            {% include book-cover.html book=lib_book slot="library" class="w-full h-auto shadow-md" %}
           </a>
           <div class="min-w-0 flex-1 pl-5">
             <h3 class="text-lg font-bold">

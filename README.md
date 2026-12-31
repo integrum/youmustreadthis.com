@@ -57,11 +57,13 @@ title: "The Book Title"
 author: Author Name
 amazon: "https://www.amazon.com/..."
 image: cover-file.jpg
+image_width: 600
+image_height: 900
 ---
 Why you must read it (the blurb shown on the homepage).
 ```
 
-Put the cover image in `img/`; `image` is just the file name.
+Put the cover image in `img/`; `image` is just the file name, and `image_width` and `image_height` are the file's real pixel size. Production builds serve covers as resized WebP through Netlify Image CDN; local builds use the original file.
 
 Every book must also be in at least one reading path: add its slug, a short `topic` (the label shown in the book finder) and a one-sentence `focus` to the `books` list of a file in `_paths/` (3 to 5 books per path, in reading order; the site keeps 3 to 4 paths). After `npm run build`, `npm run validate:paths` checks this along with all internal links, and `npm run validate:library` checks the library and book finder.
 
@@ -76,6 +78,7 @@ Every book must also be in at least one reading path: add its slug, a short `top
 - `_includes/header.html` - opens `<html>`/`<head>`, loads `/assets/css/style.css` and analytics (production only)
 - `_includes/nav.html` - site-wide header navigation
 - `_includes/footer.html` - closes `</body></html>`
+- `_includes/book-cover.html` - the cover `<img>` tag, used by every template
 - `_books/` - book entries; `img/` - cover images
 - `_paths/` - reading paths: title, intro and ordered book slugs, all in front matter
 - `src/style.css` - Tailwind 4 entry (`@import "tailwindcss"`, `@source` scans `_site/**/*.html` after Jekyll build)

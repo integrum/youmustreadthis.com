@@ -7,7 +7,7 @@
   {%- unless mb.slug == page.slug %}
   <li data-more-book="{{ mb.slug }}">
     <a class="group block text-center" href="{{ mb.url | relative_url }}">
-      <img class="mx-auto h-auto w-32 shadow-md" src="/img/{{ mb.image }}" alt="{{ mb.title | escape }} by {{ mb.author | escape }} book cover" width="{{ mb.image_width }}" height="{{ mb.image_height }}" loading="lazy" decoding="async">
+      {% include book-cover.html book=mb slot="grid" class="mx-auto h-auto w-32 shadow-md" %}
       <span class="mt-3 block text-sm font-semibold text-indigo-600 group-hover:text-indigo-900 group-hover:underline">{{ mb.title | escape }}</span>
     </a>
   </li>
