@@ -3,6 +3,8 @@ title: "Mindset: The New Psychology of Success"
 author: Carol Dweck
 amazon: "https://www.amazon.com/Mindset-Psychology-Success-Carol-Dweck/dp/0345472322/"
 isbn: "0345472322"
+wikidata: Q118903178
+openlibrary: OL2003465W
 image: mindset.jpg
 image_width: 600
 image_height: 932

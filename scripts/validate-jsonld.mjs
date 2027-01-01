@@ -12,6 +12,8 @@ const CURATOR_ID = `${SITE_URL}/#curator`;
 const WEBSITE_ID = `${SITE_URL}/#website`;
 const EXPECTED_BOOKS = 10;
 const EXPECTED_ISBNS = 10;
+const EXPECTED_WIKIDATA = 7; // three books have no Wikidata item
+const EXPECTED_OPENLIBRARY = 10;
 
 const file = process.argv[2] ?? "_site/index.html";
 const html = readFileSync(file, "utf8");
@@ -125,6 +127,27 @@ check(`${EXPECTED_ISBNS} Books carry an isbn (ISBN-10 strings)`, () => {
   const withIsbn = books.filter((b) => "isbn" in b);
   assert.equal(withIsbn.length, EXPECTED_ISBNS);
   for (const b of withIsbn) assert.match(b.isbn, /^\d{9}[\dX]$/, `isbn for ${b.url}`);
+});
+// Story 1.22: each Book points at its own Wikidata item and Open Library work
+check(`Book sameAs values are absolute https URLs: ${EXPECTED_WIKIDATA} Wikidata items, ${EXPECTED_OPENLIBRARY} Open Library works`, () => {
+  const all = [];
+  for (const b of books.filter((b) => "sameAs" in b)) {
+    assert.ok(Array.isArray(b.sameAs) && b.sameAs.length > 0, `sameAs array for ${b.url}`);
+    for (const u of b.sameAs) {
+      assert.ok(isAbsoluteHttps(u), `sameAs is not an absolute https URL for ${b.url}: ${u}`);
+      assert.match(
+        u,
+        /^https:\/\/(www\.wikidata\.org\/wiki\/Q[1-9]\d*|openlibrary\.org\/works\/OL[1-9]\d*W)$/,
+        `sameAs is not a Wikidata item or Open Library work for ${b.url}`,
+      );
+    }
+    const hosts = b.sameAs.map((u) => new URL(u).host);
+    assert.equal(new Set(hosts).size, hosts.length, `one sameAs per site for ${b.url}`);
+    all.push(...b.sameAs);
+  }
+  assert.equal(new Set(all).size, all.length, "two Books share a sameAs URL");
+  assert.equal(all.filter((u) => u.includes("wikidata.org")).length, EXPECTED_WIKIDATA, "Wikidata count");
+  assert.equal(all.filter((u) => u.includes("openlibrary.org")).length, EXPECTED_OPENLIBRARY, "Open Library count");
 });
 check("every Book has a Review by the curator with plain-text body and 5/5 rating", () => {
   for (const b of books) {

@@ -3,6 +3,8 @@ title: "The Phoenix Project: A Novel about IT, DevOps, and Helping Your Business
 author: Gene Kim, Kevin Behr, and George Spafford
 amazon: "https://www.amazon.com/dp/B078Y98RG8/"
 isbn: "1942788290"
+wikidata: Q7756970
+openlibrary: OL16806686W
 image: phoenix-project.jpg
 image_width: 600
 image_height: 897

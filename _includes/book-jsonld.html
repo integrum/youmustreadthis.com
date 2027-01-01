@@ -3,6 +3,7 @@
   Book URL: the doc's own page when its collection has output, else the homepage anchor.
   Authors: the `author` byline split at commas, "and", "with" and "&", one Person each;
   a single author is a Person object, several are an array in byline order.
+  sameAs: the book's Wikidata item (`wikidata`) and Open Library work (`openlibrary`), when set.
 {%- endcomment -%}
 {%- assign b = include.book -%}
 {%- assign b_collection = site.collections | where: "label", b.collection | first -%}
@@ -21,6 +22,15 @@
     {"@type": "Person", "name": {{ author_name | jsonify }}}
   {%- endfor -%}
 {%- endcapture -%}
+{%- assign same_as = "" | split: "" -%}
+{%- if b.wikidata -%}
+  {%- assign same_as_url = "https://www.wikidata.org/wiki/" | append: b.wikidata -%}
+  {%- assign same_as = same_as | push: same_as_url -%}
+{%- endif -%}
+{%- if b.openlibrary -%}
+  {%- assign same_as_url = "https://openlibrary.org/works/" | append: b.openlibrary -%}
+  {%- assign same_as = same_as | push: same_as_url -%}
+{%- endif -%}
 {
   "@context": "https://schema.org",
   "@type": "Book",
@@ -30,6 +40,9 @@
   "author": {% if author_count > 1 %}[{{ author_json }}]{% else %}{{ author_json }}{% endif %},
   {%- if b.isbn %}
   "isbn": {{ b.isbn | strip | jsonify }},
+  {%- endif %}
+  {%- if same_as.size > 0 %}
+  "sameAs": {{ same_as | jsonify }},
   {%- endif %}
   "image": {{ book_image | jsonify }},
   "review": {
