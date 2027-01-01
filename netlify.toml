@@ -6,6 +6,10 @@
   NODE_VERSION = "22"
   RUBY_VERSION = "3.4.11"
 
+# After a production deploy is live, submits the sitemap's URLs to IndexNow.
+[[plugins]]
+  package = "/scripts/netlify-plugin-indexnow"
+
 # Every response. No Cache-Control here: HTML keeps Netlify's default
 # (public,max-age=0,must-revalidate), so a deploy shows up at once.
 [[headers]]
