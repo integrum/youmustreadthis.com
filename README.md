@@ -81,6 +81,7 @@ Every book must also be in at least one reading path: add its slug, a short `top
 
 - `index.html` - homepage listing (all markup, Tailwind classes inline)
 - `books/index.html` - book library and finder (`/books/`)
+- `feed.xml` - Atom feed of every book (`/feed.xml`), generated from `_books/`
 - `assets/js/library.js` - search, filter and finder behaviour for `/books/`
 - `paths/index.html` - reading paths index (`/paths/`)
 - `_layouts/default.html` - page layout

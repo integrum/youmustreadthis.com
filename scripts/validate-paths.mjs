@@ -261,6 +261,44 @@ check("llms.txt lists /books/, /paths/, every book and every path with its books
   }));
 });
 
+check("feed.xml is an Atom feed of every book, and every page links it (Story 1.15)", (fail) => {
+  for (const page of pages.values()) {
+    const tags = [...page.html.matchAll(/<link\b[^>]*type="application\/atom\+xml"[^>]*>/g)].map((m) => m[0]);
+    if (tags.length !== 1 || attr(tags[0], "rel") !== "alternate" || attr(tags[0], "title") !== "You Must Read This" || attr(tags[0], "href") !== "/feed.xml")
+      fail(page.url, `feed link is ${JSON.stringify(tags)}`);
+  }
+  const file = join(root, "feed.xml");
+  if (!existsSync(file)) return fail("/feed.xml", "file missing");
+  const [head, ...entries] = readFileSync(file, "utf8").split("<entry>");
+  if (!head.startsWith('<?xml version="1.0" encoding="utf-8"?>\n<feed xmlns="http://www.w3.org/2005/Atom"')) fail("/feed.xml", "does not start as an Atom feed");
+  const all = (xml, name) => [...xml.matchAll(new RegExp(`<${name}\\b[^>]*>([\\s\\S]*?)</${name}>`, "g"))].map((m) => decode(m[1]));
+  const linkTo = (xml, rel) => attr(xml.match(new RegExp(`<link rel="${rel}"[^>]*>`))?.[0] ?? "", "href");
+  const isPast = (date) => /^\d{4}-\d\d-\d\dT[\d:]{8}(Z|[+-]\d\d:\d\d)$/.test(date) && Date.parse(date) <= Date.now();
+  if (linkTo(head, "self") !== `${SITE_URL}/feed.xml`) fail("/feed.xml", `self link is "${linkTo(head, "self")}"`);
+
+  const got = entries.map((entry) => linkTo(entry, "alternate"));
+  const want = items(pages.get("/books/").main, "library-book").map(({ slug }) => pages.get(`/books/${slug}/`).canonical);
+  if (!want.length || !same(got, want)) fail("/feed.xml", `lists [${got}], expected [${want}]`);
+  for (const entry of entries) {
+    const url = linkTo(entry, "alternate");
+    const page = pages.get(url?.replace(SITE_URL, ""));
+    if (!page) continue; // reported above
+    const book = jsonLd(page).find((n) => n["@type"] === "Book");
+    const expected = {
+      id: [url],
+      title: [bookTitle.get(slugOf(page))],
+      name: [book.author].flat().map((a) => a.name),
+      summary: [book.review.reviewBody],
+    };
+    for (const [name, values] of Object.entries(expected))
+      if (!values.every(Boolean) || !same(all(entry, name), values)) fail("/feed.xml", `${url}: <${name}> is ${JSON.stringify(all(entry, name))}, expected ${JSON.stringify(values)}`);
+    const [[published], [updated]] = [all(entry, "published"), all(entry, "updated")];
+    if (!isPast(published) || !isPast(updated) || Date.parse(published) > Date.parse(updated)) fail("/feed.xml", `${url}: published "${published}", updated "${updated}"`);
+  }
+  const newest = Math.max(...entries.map((entry) => Date.parse(all(entry, "updated")[0])));
+  if (Date.parse(all(head, "updated")[0]) !== newest) fail("/feed.xml", `<updated> is "${all(head, "updated")[0]}", not the newest entry's`);
+});
+
 // /assets/* is cached for a week (netlify.toml), so an unversioned URL would outlive a deploy.
 check("every /assets/ URL carries a build version", (fail) => {
   for (const page of pages.values())
