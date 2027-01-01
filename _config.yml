@@ -67,6 +67,7 @@ exclude:
   - skills-lock.json
   - docs
   - scripts
+  - spec
 
 keep_files:
   - .git

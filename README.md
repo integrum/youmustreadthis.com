@@ -35,6 +35,14 @@ This runs `bundle exec jekyll build` (HTML into `_site/`) and then the Tailwind 
 
 Netlify runs `JEKYLL_ENV=production npm run build`. Google Analytics only renders in production, so use that command when you need to check the production output.
 
+## Browser tests
+
+```sh
+npm run build && npm run test:system
+```
+
+Runs the specs in `spec/system/` against the built site in headless Chrome or Chromium; without one installed, they are skipped.
+
 ## Local development
 
 ```sh
@@ -81,6 +89,7 @@ Every book must also be in at least one reading path: add its slug, a short `top
 - `_includes/book-cover.html` - the cover `<img>` tag, used by every template
 - `_books/` - book entries; `img/` - cover images
 - `_paths/` - reading paths: title, intro and ordered book slugs, all in front matter
+- `spec/system/` - browser tests (RSpec, Capybara, Cuprite)
 - `src/style.css` - Tailwind 4 entry (`@import "tailwindcss"`, `@source` scans `_site/**/*.html` after Jekyll build)
 - `_config.yml` - Jekyll config; `netlify.toml` - Netlify build settings
 

@@ -51,3 +51,14 @@ jobs:
       - name: Validate paths
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: npm run validate:paths
+
+      # Last, because this build replaces the production _site/ the validators read.
+      # Covers load from /img/ here: Netlify Image CDN exists only on Netlify.
+      - name: Build for the browser tests
+        id: test_build
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: npm run build
+
+      - name: Browser tests
+        if: ${{ !cancelled() && steps.test_build.outcome == 'success' }}
+        run: npm run test:system
