@@ -2,6 +2,7 @@
   JSON-LD structured data. Site-wide: WebSite + Person (curator).
   Homepage: ItemList of books + one Book per book. Book pages: their own Book
   and a BreadcrumbList (Home > book).
+  Author pages: the author's Person (the same @id as in the Book's) and a BreadcrumbList.
   Library: /books/ gets a CollectionPage (an ItemList of books, in card order) and
   a BreadcrumbList.
   Reading paths: /paths/ gets an ItemList of paths, each path page an ItemList of
@@ -68,6 +69,23 @@
   "itemListElement": [
     {"@type": "ListItem", "position": 1, "name": "Home", "item": {{ "/" | absolute_url | jsonify }}},
     {"@type": "ListItem", "position": 2, "name": {{ page.title | strip | jsonify }}, "item": {{ page.url | absolute_url | jsonify }}}
+  ]
+}
+</script>
+{%- endif %}
+{%- if page.author_page %}
+<script type="application/ld+json">
+{%- capture sd_person %}{% include author-person.html name=page.author_page.name url=page.author_page.url other_names=page.author_page.other_names %}{% endcapture %}
+{{ sd_person | strip | replace_first: '{', '{"@context": "https://schema.org", ' }}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "Home", "item": {{ "/" | absolute_url | jsonify }}},
+    {"@type": "ListItem", "position": 2, "name": "Books", "item": {{ "/books/" | absolute_url | jsonify }}},
+    {"@type": "ListItem", "position": 3, "name": {{ page.author_page.name | jsonify }}, "item": {{ page.url | absolute_url | jsonify }}}
   ]
 }
 </script>

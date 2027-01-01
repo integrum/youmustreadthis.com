@@ -1,0 +1,7 @@
+{%- comment -%}
+  One schema.org Person object for a book author: include.name, and include.url (the
+  author page). Used by the Book JSON-LD and the author page, so both name the same @id.
+  include.other_names: other forms of the name that bylines on the site use.
+{%- endcomment -%}
+{%- assign person_url = include.url | absolute_url -%}
+{"@type": "Person", "@id": {{ person_url | append: '#person' | jsonify }}, "name": {{ include.name | jsonify }}, "url": {{ person_url | jsonify }}{% if include.other_names.size > 0 %}, "alternateName": {{ include.other_names | jsonify }}{% endif %}}

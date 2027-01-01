@@ -20,18 +20,14 @@ layout: null
   </author>
 {%- for book in site.books %}
   {%- assign book_url = book.url | absolute_url | xml_escape %}
-  {%- comment %} The same byline split as _includes/book-jsonld.html. {% endcomment %}
-  {%- assign book_authors = book.author | normalize_whitespace | replace: ' and ', ',' | replace: ' with ', ',' | replace: ' & ', ',' | split: ',' %}
   <entry>
     <id>{{ book_url }}</id>
     <title>{{ book.title | strip | xml_escape }}</title>
     <link rel="alternate" type="text/html" href="{{ book_url }}" />
     <published>{{ book.added_at | default: book.date | date_to_xmlschema }}</published>
     <updated>{{ book.updated_at | default: book.date | date_to_xmlschema }}</updated>
-    {%- for book_author in book_authors %}
-    {%- assign author_name = book_author | strip %}
-    {%- if author_name == '' %}{% continue %}{% endif %}
-    <author><name>{{ author_name | xml_escape }}</name></author>
+    {%- for book_author in book.authors %}
+    <author><name>{{ book_author.name | xml_escape }}</name></author>
     {%- endfor %}
     <summary type="html">{{ book.content | markdownify | strip_html | normalize_whitespace | strip | xml_escape }}</summary>
   </entry>

@@ -1,6 +1,6 @@
 ---
 # /llms.txt (https://llmstxt.org): a plain-text map of the site for AI search tools.
-# Everything comes from _books/, _paths/ and page front matter; don't list a book or path here.
+# Everything comes from _books/, _paths/ and page front matter; don't list a book, author or path here.
 # A book's summary is its `topic` in each reading path. `npm run validate:paths` checks the output.
 layout: null
 ---
@@ -25,6 +25,11 @@ layout: null
 {%- if ll_item %}{% assign ll_topics = ll_topics | push: ll_item.topic %}{% endif %}
 {%- endfor %}
 - [{{ book.title | strip }}]({{ book.url | absolute_url }}): by {{ book.author | strip }}. {{ ll_topics | uniq | join: "; " | normalize_whitespace }}
+{%- endfor %}
+
+## Authors
+{% for author in site.data.authors %}
+- [{{ author.name }}]({{ author.url | absolute_url }}): {% for book in author.books %}{{ book.title | strip }}{% unless forloop.last %}; {% endunless %}{% endfor %}
 {%- endfor %}
 
 ## Reading paths

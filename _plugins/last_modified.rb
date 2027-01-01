@@ -2,7 +2,7 @@
 
 require "open3"
 
-# Sets `last_modified_at` on every book, every reading path, /books/ and /paths/,
+# Sets `last_modified_at` on every book, author page, reading path, /books/ and /paths/,
 # so jekyll-sitemap writes a true <lastmod> for them. Without it, books and paths
 # get the build time (Jekyll's default `date`) and the index pages get nothing.
 #
@@ -19,7 +19,8 @@ require "open3"
 # `--first-parent` dates a change by the merge that brought it to master (and so
 # deployed it), not by the earlier commit on its branch.
 class LastModified < Jekyll::Generator
-  SEO = %w(_includes/seo-meta.html _includes/structured-data.html _includes/book-jsonld.html).freeze
+  SEO = %w(_includes/seo-meta.html _includes/structured-data.html _includes/book-jsonld.html
+           _includes/author-person.html).freeze
   INDEXES = %w(books/index.html paths/index.html).freeze
 
   def generate(site)
@@ -42,6 +43,10 @@ class LastModified < Jekyll::Generator
     end
     site.pages.each do |page|
       stamp(page, *files(books + paths)) if INDEXES.include?(page.relative_path)
+      # Made by authors.rb, so the page has no source file of its own.
+      if (author = page.data["author_page"])
+        page.data["last_modified_at"] ||= newest("_plugins/authors.rb", "_layouts/author.html", *files(author["books"]))
+      end
     end
   end
 
@@ -52,7 +57,11 @@ class LastModified < Jekyll::Generator
   end
 
   def stamp(item, *sources)
-    item.data["last_modified_at"] ||= [item.relative_path, *SEO, *sources].map { |file| date(file) }.max
+    item.data["last_modified_at"] ||= newest(item.relative_path, *sources)
+  end
+
+  def newest(*sources)
+    [*SEO, *sources].map { |file| date(file) }.max
   end
 
   # A file that is not committed yet (local work on a new book) uses its mtime.

@@ -1,0 +1,38 @@
+---
+layout: default
+---
+{%- comment -%}
+  One author's page at /authors/<slug>/, made by _plugins/authors.rb: the cover, title
+  and byline of each of their books, all from the books' front matter.
+{%- endcomment -%}
+{%- assign author = page.author_page -%}
+<div class="bg-gray-50 bg-gradient-to-b from-gray-50 to-white">
+  <div class="mx-auto max-w-4xl px-4 pt-8 pb-16 sm:pt-16 sm:pb-24">
+    <nav class="text-sm text-gray-500" aria-label="Breadcrumb">
+      <ol class="flex flex-wrap gap-x-2">
+        <li><a class="text-indigo-600 hover:text-indigo-900 hover:underline" href="{{ '/' | relative_url }}">Home</a></li>
+        <li class="before:mr-2 before:content-['/']"><a class="text-indigo-600 hover:text-indigo-900 hover:underline" href="{{ '/books/' | relative_url }}">Books</a></li>
+        <li class="before:mr-2 before:content-['/']"><span aria-current="page">{{ author.name | escape }}</span></li>
+      </ol>
+    </nav>
+    <h1 class="mt-8 text-4xl tracking-tight font-extrabold text-gray-900">{{ page.title | escape }}</h1>
+    <ul class="mt-12 flex flex-col space-y-12">
+      {%- for book in author.books %}
+      <li class="flex items-start" data-author-book="{{ book.slug }}">
+        <a class="w-24 shrink-0 sm:w-36" href="{{ book.url | relative_url }}">
+          {% include book-cover.html book=book slot="list" class="w-full h-auto shadow-md" priority=forloop.first %}
+        </a>
+        <div class="min-w-0 flex-1 pl-5 sm:pl-8">
+          <h2 class="text-2xl font-bold">
+            <a class="hover:text-indigo-600 hover:underline" href="{{ book.url | relative_url }}">{{ book.title | escape }}</a>
+          </h2>
+          <p class="mt-2 font-semibold text-gray-700">by {% include byline.html book=book current=page.url %}</p>
+        </div>
+      </li>
+      {%- endfor %}
+    </ul>
+    <p class="mt-12">
+      <a class="font-semibold text-indigo-600 hover:text-indigo-900 hover:underline" href="{{ '/books/' | relative_url }}">All the books you must read</a>
+    </p>
+  </div>
+</div>

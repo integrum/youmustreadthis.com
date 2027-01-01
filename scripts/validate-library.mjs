@@ -5,7 +5,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import {
-  SITE_URL, attr, bookPages, bookTitle, breadcrumb, check, checkMetadata, finish, hasLink, headingLink, home, items,
+  SITE_URL, attr, bookPages, bookTitle, byline, breadcrumb, check, checkMetadata, finish, hasLink, headingLink, home, items,
   jsonLd, links, navByLabel, pages, paths, root, same, sitemap, slugOf, text, unresolved,
 } from "./built-site.mjs";
 
@@ -33,8 +33,7 @@ const results = elements(main, "article", "data-finder-result");
 const options = (html) => elements(html, "label", "class").map((l) => ({ value: attr(l.html.match(/<input\b[^>]*>/)?.[0] ?? "", "value"), label: text(l.html) }));
 const optionsOf = (slug) => options(goals.find((g) => g.slug === slug)?.html ?? "");
 const focusOf = (book) => marked(book.html, "data-focus");
-const authorOf = (page) => text(page.main.match(/<\/h1>\s*<p\b[^>]*>([\s\S]*?)<\/p>/)?.[1] ?? "").replace(/^by /, "");
-const author = new Map(bookPages.map((p) => [slugOf(p), authorOf(p)]));
+const author = new Map(bookPages.map((p) => [slugOf(p), byline(p)]));
 
 check("/books/ exists", (fail) => {
   if (!library) fail(LIBRARY, "page missing");

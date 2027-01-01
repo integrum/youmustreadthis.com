@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Validates the JSON-LD structured data on the built homepage (Story 1.5) and the
-// BreadcrumbList and author Persons on every book page (Stories 1.11, 1.16), read from books/ next to the homepage file.
+// BreadcrumbList and author Persons on every book page (Stories 1.11, 1.16) and author page (1.23), read from books/ and authors/ next to the homepage file.
 // Usage: node scripts/validate-jsonld.mjs [path/to/index.html]   (default: _site/index.html)
 // Exits non-zero on the first failed check.
 import { readdirSync, readFileSync } from "node:fs";
@@ -197,7 +197,7 @@ check(`${EXPECTED_BOOKS} book pages each have WebSite, Person, their Book and a 
     assert.ok(book, `${slug}: no homepage Book with this url`);
     assert.deepEqual(pageNodes[2], book, `${slug}: Book differs from the homepage's`);
     // Story 1.16: the Person names, in order, are the visible byline without its separators
-    const byline = page.match(/<\/h1>\s*<p\b[^>]*>\s*by ([^<]*)<\/p>/)?.[1];
+    const byline = page.match(/<\/h1>\s*<p\b[^>]*>\s*by ([\s\S]*?)<\/p>/)?.[1].replace(/<[^>]*>/g, "");
     assert.ok(nonEmpty(byline), `${slug}: visible byline`);
     assert.deepEqual(
       [book.author].flat().map((a) => a.name),
@@ -210,6 +210,37 @@ check(`${EXPECTED_BOOKS} book pages each have WebSite, Person, their Book and a 
         { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
         { "@type": "ListItem", position: 2, name: book.name, item: canonical },
       ],
+      `${slug}: BreadcrumbList`,
+    );
+  }
+});
+
+// Story 1.23: author pages
+check("every author page has WebSite, Person, the Person of its Books and a Home > Books > author BreadcrumbList", () => {
+  const authorsDir = join(dirname(file), "authors");
+  const credits = new Map(); // Person @id -> that Person in each Book
+  for (const a of books.flatMap((b) => [b.author].flat())) credits.set(a["@id"], [...(credits.get(a["@id"]) ?? []), a]);
+  const slugs = readdirSync(authorsDir);
+  assert.deepEqual(slugs.map((slug) => `${SITE_URL}/authors/${slug}/#person`).sort(), [...credits.keys()].sort(), "author pages differ from the Books' authors");
+  for (const slug of slugs) {
+    const page = readFileSync(join(authorsDir, slug, "index.html"), "utf8");
+    const pageBlocks = [...page.matchAll(blockRe)].map((m) => JSON.parse(m[1]));
+    for (const b of pageBlocks) assert.equal(b["@context"], "https://schema.org", `${slug}: @context`);
+    const pageNodes = pageBlocks.flatMap((b) => b["@graph"] ?? [b]);
+    assert.deepEqual(pageNodes.map((n) => n["@type"]), ["WebSite", "Person", "Person", "BreadcrumbList"], `${slug}: node types`);
+    const url = `${SITE_URL}/authors/${slug}/`;
+    assert.equal(page.match(/<link rel="canonical" href="([^"]+)"/)?.[1], url, `${slug}: canonical`);
+    const { name, alternateName = [], ...person } = pageNodes[2];
+    assert.deepEqual(person, { "@context": "https://schema.org", "@type": "Person", "@id": `${url}#person`, url }, `${slug}: Person`);
+    assert.ok(nonEmpty(name), `${slug}: Person name`);
+    // A Book keeps the name its byline uses, so a second form of it must be an alternateName here.
+    for (const credit of credits.get(person["@id"])) {
+      assert.equal(credit.url, url, `${slug}: url of the Book's Person`);
+      assert.ok([name, ...alternateName].includes(credit.name), `${slug}: a Book names this Person "${credit.name}"`);
+    }
+    assert.deepEqual(
+      pageNodes[3].itemListElement.map((it) => [it.position, it.name, it.item]),
+      [[1, "Home", `${SITE_URL}/`], [2, "Books", `${SITE_URL}/books/`], [3, name, url]],
       `${slug}: BreadcrumbList`,
     );
   }
