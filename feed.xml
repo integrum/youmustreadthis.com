@@ -1,0 +1,39 @@
+---
+# /feed.xml: the Atom feed (RFC 4287) of every book, linked from _includes/header.html.
+# Everything comes from _books/; don't list a book here. _plugins/last_modified.rb sets the dates.
+# `npm run validate:paths` checks the output.
+layout: null
+---
+{%- assign feed_home = site.pages | where: "url", "/" | first -%}
+{%- assign feed_updated = site.books | map: "updated_at" | compact | sort | last | default: site.time -%}
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en-US">
+  <id>{{ "/" | absolute_url | xml_escape }}</id>
+  <title>{{ site.title | xml_escape }}</title>
+  <subtitle>{{ feed_home.description | normalize_whitespace | strip | xml_escape }}</subtitle>
+  <link rel="self" type="application/atom+xml" href="{{ page.url | absolute_url | xml_escape }}" />
+  <link rel="alternate" type="text/html" href="{{ "/" | absolute_url | xml_escape }}" />
+  <updated>{{ feed_updated | date_to_xmlschema }}</updated>
+  <author>
+    <name>{{ site.curator.name | xml_escape }}</name>
+    <uri>{{ site.curator.url | xml_escape }}</uri>
+  </author>
+{%- for book in site.books %}
+  {%- assign book_url = book.url | absolute_url | xml_escape %}
+  {%- comment %} The same byline split as _includes/book-jsonld.html. {% endcomment %}
+  {%- assign book_authors = book.author | normalize_whitespace | replace: ' and ', ',' | replace: ' with ', ',' | replace: ' & ', ',' | split: ',' %}
+  <entry>
+    <id>{{ book_url }}</id>
+    <title>{{ book.title | strip | xml_escape }}</title>
+    <link rel="alternate" type="text/html" href="{{ book_url }}" />
+    <published>{{ book.added_at | default: book.date | date_to_xmlschema }}</published>
+    <updated>{{ book.updated_at | default: book.date | date_to_xmlschema }}</updated>
+    {%- for book_author in book_authors %}
+    {%- assign author_name = book_author | strip %}
+    {%- if author_name == '' %}{% continue %}{% endif %}
+    <author><name>{{ author_name | xml_escape }}</name></author>
+    {%- endfor %}
+    <summary type="html">{{ book.content | markdownify | strip_html | normalize_whitespace | strip | xml_escape }}</summary>
+  </entry>
+{%- endfor %}
+</feed>

@@ -12,6 +12,10 @@ require "open3"
 # "Other reading paths" links don't count.
 # A `last_modified_at` in front matter wins.
 #
+# Books also get the two dates /feed.xml shows, from their own source file only, so
+# a template or path edit doesn't bring old books back as new in feed readers:
+# `added_at` (its first commit) and `updated_at` (its newest).
+#
 # `--first-parent` dates a change by the merge that brought it to master (and so
 # deployed it), not by the earlier commit on its branch.
 class LastModified < Jekyll::Generator
@@ -30,6 +34,8 @@ class LastModified < Jekyll::Generator
     books.each do |book|
       slug = book.data["slug"]
       stamp(book, "_layouts/book.html", *files(paths.select { |path| slugs[path].include?(slug) }))
+      book.data["added_at"] ||= added(book.relative_path)
+      book.data["updated_at"] ||= date(book.relative_path)
     end
     paths.each do |path|
       stamp(path, "_layouts/path.html", *files(books.select { |book| slugs[path].include?(book.data["slug"]) }))
@@ -55,6 +61,11 @@ class LastModified < Jekyll::Generator
       out = git("log", "-1", "--first-parent", "--format=%ct", "--", file).to_s.strip
       out.empty? ? File.mtime(@site.in_source_dir(file)) : Time.at(out.to_i)
     end
+  end
+
+  def added(file)
+    first = git("log", "--first-parent", "--format=%ct", "--", file).to_s.lines.last
+    first ? Time.at(first.to_i) : date(file)
   end
 
   # In a shallow clone every file seems to date from the oldest fetched commit, so
