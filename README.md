@@ -55,6 +55,8 @@ Builds once, then runs `jekyll serve` with `--watch --livereload` on <http://loc
 
 Netlify builds and deploys the `master` branch (`netlify.toml`: build command, `_site/` publish dir, `NODE_VERSION`, `RUBY_VERSION`). Merging to `master` is deploying, so never push to `master` directly: open a branch and a pull request. Pull requests should get Netlify deploy previews (confirmed in Story 0.4).
 
+Once a production deploy is live, the local build plugin in `scripts/netlify-plugin-indexnow/` submits the sitemap's URLs to [IndexNow](https://www.indexnow.org/) (Bing, Yandex and others) and logs the response code at the end of the deploy log. A failed submission logs a warning and never fails the deploy.
+
 ## Adding or editing a book
 
 Each book is a file in `_books/<slug>.md`:

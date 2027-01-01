@@ -32,6 +32,9 @@ jobs:
 
       - run: npm ci
 
+      - name: Test the IndexNow plugin
+        run: npm run test:indexnow
+
       # Same environment as the Netlify build, so the checks see the HTML that ships.
       - name: Build
         id: build

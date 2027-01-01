@@ -8,6 +8,7 @@ import {
   IMAGE_CDN, SITE_URL, attr, bookPages, bookTitle, breadcrumb, check, checkBookMetadata, checkMetadata, covers, decode, finish, hasLink, headingLink, home, items,
   jsonLd, links, navByLabel, pages, pathPages, paths, root, same, sitemap, slugOf, text, unresolved,
 } from "./built-site.mjs";
+import { KEY as INDEXNOW_KEY } from "./netlify-plugin-indexnow/submit.js";
 
 const PATHS_RANGE = [3, 4];
 const BOOKS_RANGE = [3, 5];
@@ -306,6 +307,11 @@ check(`every cover has its size and ${viaCdn ? "a WebP srcset from the image CDN
       }
     }
   }
+});
+
+check("the IndexNow key file is served at the site root", () => {
+  const served = readFileSync(join(root, `${INDEXNOW_KEY}.txt`), "utf8").trim();
+  if (served !== INDEXNOW_KEY) throw new Error(`/${INDEXNOW_KEY}.txt holds "${served}"`);
 });
 
 finish();
