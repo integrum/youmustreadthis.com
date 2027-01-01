@@ -3,6 +3,7 @@ title: "Software for Your Head: Core Protocols for Creating and Maintaining Shar
 author: Jim McCarthy, Michele McCarthy
 amazon: "https://www.amazon.com/Software-Your-Head-Protocols-Maintaining/dp/0201604566/"
 isbn: "0201604566"
+openlibrary: OL2933879W
 image: software-for-your-head.jpg
 image_width: 239
 image_height: 300

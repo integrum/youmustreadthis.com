@@ -3,6 +3,8 @@ title: "The Pragmatic Programmer: From Journeyman to Master"
 author: Andrew Hunt, David Thomas
 amazon: "https://www.amazon.com/The-Pragmatic-Programmer-Journeyman-Master/dp/020161622X/"
 isbn: "020161622X"
+wikidata: Q7758002
+openlibrary: OL5748544W
 image: pragmatic-programmer.jpg
 image_width: 600
 image_height: 764
