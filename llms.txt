@@ -1,0 +1,39 @@
+---
+# /llms.txt (https://llmstxt.org): a plain-text map of the site for AI search tools.
+# Everything comes from _books/, _paths/ and page front matter; don't list a book or path here.
+# A book's summary is its `topic` in each reading path. `npm run validate:paths` checks the output.
+layout: null
+---
+{%- assign ll_paths = site.paths | sort: "order" -%}
+{%- assign ll_home = site.pages | where: "url", "/" | first -%}
+{%- assign ll_library = site.pages | where: "url", "/books/" | first -%}
+{%- assign ll_index = site.pages | where: "url", "/paths/" | first -%}
+# {{ site.title }}
+
+> {{ ll_home.description | normalize_whitespace | strip }}
+
+## Browse
+
+- [{{ ll_library.title }}]({{ ll_library.url | absolute_url }}): {{ ll_library.description | normalize_whitespace | strip }}
+- [{{ ll_index.title }}]({{ ll_index.url | absolute_url }}): {{ ll_index.description | normalize_whitespace | strip }}
+
+## Books
+{% for book in site.books %}
+{%- assign ll_topics = "" | split: "" %}
+{%- for rp in ll_paths %}
+{%- assign ll_item = rp.books | where: "slug", book.slug | first %}
+{%- if ll_item %}{% assign ll_topics = ll_topics | push: ll_item.topic %}{% endif %}
+{%- endfor %}
+- [{{ book.title | strip }}]({{ book.url | absolute_url }}): by {{ book.author | strip }}. {{ ll_topics | uniq | join: "; " | normalize_whitespace }}
+{%- endfor %}
+
+## Reading paths
+{% for rp in ll_paths %}
+- [{{ rp.title | strip }}]({{ rp.url | absolute_url }}): {{ rp.description | normalize_whitespace | strip }}
+{%- for item in rp.books %}
+{%- assign book = site.books | where: "slug", item.slug | first %}
+{%- if book %}
+  {{ forloop.index }}. [{{ book.title | strip }}]({{ book.url | absolute_url }}): {{ item.focus | normalize_whitespace | strip }}
+{%- endif %}
+{%- endfor %}
+{%- endfor %}

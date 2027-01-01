@@ -2,9 +2,11 @@
 // Validates the reading paths and every internal link in the built site (Story 2.8).
 // Usage: node scripts/validate-paths.mjs [site/dir]   (default: _site)
 // Paths and books are discovered from the build. Runs every check, then exits non-zero if any failed.
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import {
   IMAGE_CDN, SITE_URL, attr, bookPages, bookTitle, breadcrumb, check, checkBookMetadata, checkMetadata, covers, decode, finish, hasLink, headingLink, home, items,
-  jsonLd, links, navByLabel, pages, pathPages, paths, same, sitemap, slugOf, text, unresolved,
+  jsonLd, links, navByLabel, pages, pathPages, paths, root, same, sitemap, slugOf, text, unresolved,
 } from "./built-site.mjs";
 
 const PATHS_RANGE = [3, 4];
@@ -212,6 +214,50 @@ check("404.html is noindex, not in the sitemap, and links the homepage and every
   for (const m of page.html.matchAll(/\s(?:href|src)="([^"]*)"/g))
     if (!/^(\/|#|https?:)/.test(m[1])) fail(page.url, `relative URL "${m[1]}"`);
   for (const other of pages.values()) if (other !== page && other.meta("robots")) fail(other.url, "unexpected robots meta");
+});
+
+check("llms.txt lists /books/, /paths/, every book and every path with its books in order (Story 1.20)", (fail) => {
+  const file = join(root, "llms.txt");
+  if (!existsSync(file)) return fail("/llms.txt", "file missing");
+  const [head, ...sections] = readFileSync(file, "utf8").split(/^## /m);
+  if (!/^# You Must Read This\n\n> \S.*\n\n$/.test(head)) fail("/llms.txt", `does not start with the site name and a one-line summary: ${JSON.stringify(head)}`);
+  const entry = (title, url, notes) => `[${title}](${SITE_URL}${url}): ${notes}`;
+  const compare = (name, want) => {
+    const body = sections.find((s) => s.startsWith(`${name}\n`));
+    if (!body) return fail("/llms.txt", `no "${name}" section`);
+    const got = body.split("\n").slice(1).filter((line) => line.trim());
+    for (const line of want) if (!got.includes(line)) fail("/llms.txt", `"${name}" lacks: ${line}`);
+    for (const line of got) if (!want.includes(line)) fail("/llms.txt", `"${name}" has an unexpected line: ${line}`);
+    if (got.length === want.length && got.every((line) => want.includes(line)) && !same(got, want)) fail("/llms.txt", `"${name}" is out of order`);
+  };
+
+  compare("Browse", ["/books/", "/paths/"].map((url) => {
+    const page = pages.get(url);
+    return `- ${entry(text(page.main.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)[1]), url, page.meta("description"))}`;
+  }));
+
+  // A book's summary is its topic in each path, which the finder on /books/ shows as its answers.
+  const order = items(index?.main ?? "", "path-card").map((c) => c.slug);
+  const topics = new Map(bookPages.map((p) => [slugOf(p), []]));
+  for (const slug of order)
+    for (const m of pages.get("/books/").main.matchAll(new RegExp(`name="focus-${slug}" value="([^"]*)"[^>]*>([\\s\\S]*?)</label>`, "g")))
+      if (!topics.get(m[1])?.includes(text(m[2]))) topics.get(m[1])?.push(text(m[2]));
+  compare("Books", items(pages.get("/books/").main, "library-book").map(({ slug }) => {
+    const author = text(pages.get(`/books/${slug}/`).main.match(/<\/h1>\s*<p\b[^>]*>([\s\S]*?)<\/p>/)?.[1] ?? "");
+    if (!topics.get(slug).length) fail("/llms.txt", `"${slug}" has no summary`);
+    return `- ${entry(bookTitle.get(slug), `/books/${slug}/`, `${author}. ${topics.get(slug).join("; ")}`)}`;
+  }));
+
+  compare("Reading paths", order.flatMap((slug) => {
+    const { page, title, books } = paths.find((p) => p.slug === slug);
+    return [
+      `- ${entry(title, page.url, page.meta("description"))}`,
+      ...books.map((b, i) => {
+        const focus = text(b.html.match(/<p\b[^>]*\sdata-focus[^>]*>([\s\S]*?)<\/p>/)?.[1] ?? "");
+        return `  ${i + 1}. ${entry(bookTitle.get(b.slug), `/books/${b.slug}/`, focus)}`;
+      }),
+    ];
+  }));
 });
 
 // /assets/* is cached for a week (netlify.toml), so an unversioned URL would outlive a deploy.
