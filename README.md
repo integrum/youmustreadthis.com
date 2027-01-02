@@ -59,23 +59,7 @@ Once a production deploy is live, the local build plugin in `scripts/netlify-plu
 
 ## Adding or editing a book
 
-Each book is a file in `_books/<slug>.md`:
-
-```markdown
----
-title: "The Book Title"
-author: Author Name
-amazon: "https://www.amazon.com/..."
-image: cover-file.jpg
-image_width: 600
-image_height: 900
----
-Why you must read it (the blurb shown on the homepage).
-```
-
-Put the cover image in `img/`; `image` is just the file name, and `image_width` and `image_height` are the file's real pixel size. Production builds serve covers as resized WebP through Netlify Image CDN; local builds use the original file.
-
-Every book must also be in at least one reading path: add its slug, a short `topic` (the label shown in the book finder) and a one-sentence `focus` to the `books` list of a file in `_paths/` (3 to 5 books per path, in reading order; the site keeps 3 to 4 paths). After `npm run build`, `npm run validate:paths` checks this along with all internal links, and `npm run validate:library` checks the library and book finder.
+Each book is a file in `_books/<slug>.md`, with its cover in `img/` and a place in at least one reading path in `_paths/`. [docs/adding-a-book.md](docs/adding-a-book.md) has the steps, every front matter field, the cover size and where to find the ASIN; start from [docs/book-template.md](docs/book-template.md).
 
 ## Project layout
 
