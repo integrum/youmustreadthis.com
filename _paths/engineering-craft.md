@@ -2,6 +2,11 @@
 title: "Engineering Craft Books"
 description: "Seven software engineering books in reading order, covering clean code, refactoring, Extreme Programming, DevOps and how developers learn."
 intro: "For software developers: from an agile mindset, to clean code and daily practices, to the wider system and how people learn."
+image:
+  path: /img/social/engineering-craft-78b767b7.jpg
+  width: 1200
+  height: 630
+  alt: "Engineering Craft Books: covers of the first four books in the path"
 order: 2
 books:
   - slug: pragmatic-programmer

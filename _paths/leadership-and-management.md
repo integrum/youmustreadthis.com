@@ -2,6 +2,11 @@
 title: "Leadership & Management Books"
 description: "Six leadership and management books in reading order, covering adaptable organizations, giving control, trust, courage and communication."
 intro: "For anyone building teams and organizations: from structure, to flow of work, to trust, courage and communication."
+image:
+  path: /img/social/leadership-and-management-8ec959bc.jpg
+  width: 1200
+  height: 630
+  alt: "Leadership & Management Books: covers of the first four books in the path"
 order: 1
 books:
   - slug: starfish-and-the-spider

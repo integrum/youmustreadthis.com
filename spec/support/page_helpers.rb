@@ -28,6 +28,23 @@ module PageHelpers
     expect(broken).to eq([])
   end
 
+  # The page shares as a large card of its own image in img/social/. Returns the image's path.
+  def expect_own_social_card(name)
+    content = ->(key) { find("meta[name='#{key}'], meta[property='#{key}']", visible: false)[:content] }
+    image = content["og:image"]
+    expect(image).to match(%r{\Ahttps://youmustreadthis\.com/img/social/#{name}-\h{8}\.jpg\z})
+    expect(content["twitter:image"]).to eq(image)
+    expect(content["twitter:card"]).to eq("summary_large_image")
+    expect([content["og:image:width"], content["og:image:height"]]).to eq(%w[1200 630])
+    URI.parse(image).path
+  end
+
+  # Opens an image by itself, as a card reader gets it.
+  def visit_social_card(path)
+    visit path
+    expect(page.evaluate_script("[document.images[0].naturalWidth, document.images[0].naturalHeight]")).to eq([1200, 630])
+  end
+
   # No sideways scrolling at either of proof_shot's sizes.
   def expect_page_to_fit
     before = page.current_window.size

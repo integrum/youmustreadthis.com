@@ -9,18 +9,20 @@
    ```
 
 4. **Put the book in a reading path** (see [Reading path](#reading-path)). The build stops if a book is in none.
-5. **Update the counts** at the top of `scripts/validate-jsonld.mjs`: `EXPECTED_BOOKS`, `EXPECTED_ISBNS`, `EXPECTED_WIKIDATA` and `EXPECTED_OPENLIBRARY`.
-6. **Build and check:**
+5. **Redraw the social cards** with `npm run social-cards`, and commit what it changes. The preview images of the reading paths, `/paths/` and `/books/` show covers, so a new book can change some of them. It needs `rsvg-convert`, ImageMagick 7 and the Liberation Sans font.
+6. **Update the counts** at the top of `scripts/validate-jsonld.mjs`: `EXPECTED_BOOKS`, `EXPECTED_ISBNS`, `EXPECTED_WIKIDATA` and `EXPECTED_OPENLIBRARY`.
+7. **Build and check:**
 
    ```sh
    npm run build
    npm run validate:jsonld
    npm run validate:library
    npm run validate:paths
+   npm run validate:social-cards
    npm run test:system
    ```
 
-7. Open a pull request. Merging it to `master` publishes the book.
+8. Open a pull request. Merging it to `master` publishes the book.
 
 The book page, author pages, homepage, library, book finder, sitemap, feed and `llms.txt` all update from these files.
 

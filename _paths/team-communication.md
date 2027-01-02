@@ -2,6 +2,11 @@
 title: "Team Communication Books"
 description: "Four team communication books in reading order, covering nonviolent communication, crucial conversations, shared vision and team practices."
 intro: "For teams that want to work better together: from conversations, to shared vision, to shared practices."
+image:
+  path: /img/social/team-communication-ca933661.jpg
+  width: 1200
+  height: 630
+  alt: "Team Communication Books: covers of the first four books in the path"
 order: 4
 books:
   - slug: nvc

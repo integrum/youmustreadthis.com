@@ -48,6 +48,8 @@ defaults:
       type: paths
     values:
       layout: path
+      twitter:
+        card: summary_large_image
   - scope:
       path: ""
     values:
