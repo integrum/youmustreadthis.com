@@ -1,0 +1,55 @@
+name: Outbound links
+
+on:
+  pull_request:
+    # Book files, layouts, and what else puts a link on a page or changes this check.
+    paths:
+      - _books/**
+      - _paths/**
+      - _layouts/**
+      - _includes/**
+      - _plugins/**
+      - _config.yml
+      - "**.html"
+      - feed.xml
+      - llms.txt
+      - scripts/built-site.mjs
+      - scripts/links/**
+      - .github/workflows/links.yml
+  schedule:
+    - cron: "23 13 * * 1" # Mondays
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  links:
+    name: Check outbound links
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # _plugins/last_modified.rb dates pages from the full git history.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: .ruby-version
+          bundler-cache: true
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      # Only the pages matter here, so no npm ci and no CSS.
+      - name: Build
+        run: npm run build:jekyll
+        env:
+          JEKYLL_ENV: production
+
+      # Hosts that block bots: scripts/links/config.json
+      - name: Check links
+        run: npm run --silent check:links
