@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 const SCRIPT = fileURLToPath(new URL("check.mjs", import.meta.url));
 
 // Builds a site from { file: content }, with HOST standing for a server that answers with `respond(request, count)`.
-async function run(t, files, respond, { blocked = false } = {}) {
+async function run(t, files, respond, { blocked = false, spacing = 0 } = {}) {
   const seen = [];
   const server = createServer((req, res) => {
     seen.push(`${req.method} ${req.url}`);
@@ -34,7 +34,8 @@ async function run(t, files, respond, { blocked = false } = {}) {
   }
   const config = join(dir, "config.json");
   const botBlockingHosts = blocked ? { "127.0.0.1": { why: "test", challenge: "captcha" } } : {};
-  writeFileSync(config, JSON.stringify({ timeoutMs: 300, attempts: 3, retryDelayMs: 5, perHost: 2, botBlockingHosts }));
+  const spacingMs = { [host.slice("http://".length)]: spacing };
+  writeFileSync(config, JSON.stringify({ timeoutMs: 300, attempts: 3, retryDelayMs: 5, perHost: 2, spacingMs, botBlockingHosts }));
   const env = { ...process.env, GITHUB_ACTIONS: "" };
   const { code, output } = await new Promise((done) =>
     execFile(process.execPath, [SCRIPT, dir, config], { env }, (err, stdout, stderr) =>
@@ -104,6 +105,15 @@ test("a captcha page with status 200 is a warning, a real page passes", async (t
   assert.match(output, /warn HOST\/captcha \(HTTP 200 with a captcha page; /);
   assert.match(output, /1 ok, 1 warnings, 0 broken/);
   assert.deepEqual(seen.sort(), ["GET /book", "GET /captcha"]); // HEAD proves nothing on these hosts
+});
+
+test("a host with spacing gets its links one by one with the pause between them", async (t) => {
+  const times = [];
+  const files = { "index.html": link("/a") + link("/b") + link("/c") };
+  const { code, output } = await run(t, files, () => (times.push(performance.now()), 200), { spacing: 100 });
+  assert.equal(code, 0, output);
+  assert.equal(times.length, 3);
+  for (const i of [1, 2]) assert.ok(times[i] - times[i - 1] >= 90, `${times[i] - times[i - 1]} ms`);
 });
 
 test("a 404 from a bot-blocking host still fails", async (t) => {

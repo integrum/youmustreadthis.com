@@ -3,6 +3,7 @@
   "attempts": 3,
   "retryDelayMs": 2000,
   "perHost": 3,
+  "spacingMs": { "openlibrary.org": 2500 },
   "botBlockingHosts": {
     "amazon.com": { "why": "503 or a captcha page", "challenge": "/errors/validateCaptcha|/errors_page/validateCaptcha" },
     "facebook.com": { "why": "400 or a login page" },

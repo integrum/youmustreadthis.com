@@ -114,18 +114,21 @@ async function checkLink(url) {
   }
 }
 
-// Hosts run side by side, each with at most `perHost` requests at a time.
+// Hosts run side by side, each with at most `perHost` requests at a time. A host in `spacingMs` stops answering after a
+// burst, so its links go one by one with that pause between them.
 const queues = Map.groupBy([...found.keys()].sort(), (url) => new URL(url).host);
 const results = new Map();
 await Promise.all(
-  [...queues.values()].flatMap((queue) =>
-    Array.from({ length: config.perHost }, async () => {
+  [...queues].flatMap(([host, queue]) => {
+    const spacing = config.spacingMs?.[host];
+    return Array.from({ length: spacing ? 1 : config.perHost }, async () => {
       while (queue.length) {
         const url = queue.shift();
         results.set(url, await checkLink(url));
+        if (spacing && queue.length) await sleep(spacing);
       }
-    }),
-  ),
+    });
+  }),
 );
 
 // Report; on GitHub the lines are also annotations on the run
