@@ -229,6 +229,22 @@ check(`all ${bookPages.length} book pages: title, description and their social c
   for (const page of bookPages) checkBookMetadata(page, fail);
 });
 
+check(`all ${bookPages.length} book pages share as a large card of their own cover; the homepage keeps its card`, (fail) => {
+  const checkCard = (page, image) => {
+    const card = page.meta("twitter:card");
+    if (card !== "summary_large_image") fail(page.url, `twitter:card is "${card}"`);
+    if (page.meta("twitter:image") !== image) fail(page.url, `twitter:image is "${page.meta("twitter:image")}", expected "${image}"`);
+    const broken = unresolved(image, page.url);
+    if (broken) fail(page.url, broken);
+  };
+  for (const page of bookPages) {
+    // The page's own cover comes first; production builds wrap its file in an image CDN URL.
+    const src = new URL(attr(covers(page.main)[0] ?? "", "src") ?? "", SITE_URL);
+    checkCard(page, SITE_URL + (src.pathname === IMAGE_CDN ? src.searchParams.get("url") : src.pathname));
+  }
+  checkCard(home, `${SITE_URL}/img/social-card.png`);
+});
+
 check("sitemap.xml lists the index and every path", (fail) => {
   for (const url of ["/paths/", ...pathPages.map((p) => p.url)]) if (!sitemap.has(SITE_URL + url)) fail("/sitemap.xml", `missing ${SITE_URL + url}`);
 });

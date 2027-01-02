@@ -15,6 +15,14 @@ RSpec.describe "Book page" do
     proof_shot "Book page"
   end
 
+  # No proof_shot: only card readers see these tags.
+  it "shares as a large card of its cover" do
+    card = find("meta[name='twitter:card']", visible: false)
+    image = find("meta[name='twitter:image']", visible: false)
+    expect(card[:content]).to eq("summary_large_image")
+    expect(image[:content]).to eq("https://youmustreadthis.com/img/phoenix-project.jpg")
+  end
+
   it "links to every other book" do
     section = find("section[aria-labelledby='more-books-heading']")
     expect(section).to have_css("h2", text: "More books you must read")

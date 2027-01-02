@@ -41,6 +41,8 @@ defaults:
     values:
       layout: book
       rating: 5
+      twitter:
+        card: summary_large_image
   - scope:
       path: ""
       type: paths
