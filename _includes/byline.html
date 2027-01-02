@@ -1,0 +1,11 @@
+{%- comment -%}
+  A book's byline with each author linked to their page (book.byline, _plugins/authors.rb).
+  include.current: a URL not to link, for the author page that shows the byline.
+{%- endcomment -%}
+{%- for part in include.book.byline -%}
+  {%- if part.url and part.url != include.current -%}
+    <a class="text-indigo-600 hover:text-indigo-900 hover:underline" href="{{ part.url | relative_url }}">{{ part.text | escape }}</a>
+  {%- else -%}
+    {{ part.text | escape }}
+  {%- endif -%}
+{%- endfor -%}

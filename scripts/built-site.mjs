@@ -94,6 +94,9 @@ export const home = pages.get("/");
 export const pathPages = under("/paths/");
 export const bookPages = under("/books/");
 export const bookTitle = new Map(bookPages.map((p) => [slugOf(p), text(p.main.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? "")]));
+// A book page's visible byline without "by "; the author links add no spaces around the names.
+export const byline = (page) => text((page.main.match(/<\/h1>\s*<p\b[^>]*>([\s\S]*?)<\/p>/)?.[1] ?? "").replace(/<[^>]*>/g, "")).replace(/^by /, "");
+export const authorPages = under("/authors/");
 export const paths = pathPages.map((page) => ({
   page,
   slug: slugOf(page),

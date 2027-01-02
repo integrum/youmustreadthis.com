@@ -5,7 +5,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
-  IMAGE_CDN, SITE_URL, attr, bookPages, bookTitle, breadcrumb, check, checkBookMetadata, checkMetadata, covers, decode, finish, hasLink, headingLink, home, items,
+  IMAGE_CDN, SITE_URL, attr, authorPages, bookPages, bookTitle, breadcrumb, byline, check, checkBookMetadata, checkMetadata, covers, decode, finish, hasLink, headingLink, home, items,
   jsonLd, links, navByLabel, pages, pathPages, paths, root, same, sitemap, slugOf, text, unresolved,
 } from "./built-site.mjs";
 import { KEY as INDEXNOW_KEY } from "./netlify-plugin-indexnow/submit.js";
@@ -172,6 +172,37 @@ check("each path page links every other path, with its description, and /paths/ 
   }
 });
 
+// Story 1.23: author pages
+const nameOf = (page) => text(page?.main.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? "").replace(/^Books by /, "");
+check(`${authorPages.length} author pages: each lists exactly the books that link to it, with cover, title and metadata`, (fail) => {
+  const linked = new Map(); // author page URL -> book slugs, from the book pages' bylines
+  for (const page of bookPages) {
+    const html = page.main.match(/<\/h1>\s*<p\b[^>]*>([\s\S]*?)<\/p>/)?.[1] ?? "";
+    const names = byline(page).split(/,|&|\band\b|\bwith\b/).map((name) => name.trim()).filter(Boolean);
+    if (!names.length || !same(links(html).map((l) => l.text), names)) fail(page.url, `byline links [${links(html).map((l) => l.text)}], expected [${names}]`);
+    for (const { href } of links(html)) linked.set(href, [...(linked.get(href) ?? []), slugOf(page)]);
+  }
+  const [got, want] = [authorPages.map((p) => p.url).sort(), [...linked.keys()].sort()];
+  if (!want.length || !same(got, want)) fail("/authors/", `pages are [${got}], bylines link [${want}]`);
+
+  for (const page of authorPages) {
+    const shown = items(page.main, "author-book");
+    if (!same(shown.map((b) => b.slug).sort(), (linked.get(page.url) ?? []).sort())) fail(page.url, `lists [${shown.map((b) => b.slug)}], expected [${linked.get(page.url)}]`);
+    const description = page.meta("description") ?? "";
+    for (const b of shown) {
+      const link = headingLink(b.html);
+      if (link?.href !== `/books/${b.slug}/` || link.text !== bookTitle.get(b.slug)) fail(page.url, `"${b.slug}" link is "${link?.text}" (${link?.href})`);
+      if (covers(b.html).length !== 1) fail(page.url, `"${b.slug}" has no cover`);
+    }
+    if (!shown.some((b) => description.includes(bookTitle.get(b.slug).split(":")[0]))) fail(page.url, `description names no book: "${description}"`);
+    if (!nameOf(page) || !page.title.includes(nameOf(page)) || !description.includes(nameOf(page))) fail(page.url, "title or description lacks the author's name");
+    checkMetadata(page, fail);
+    const lastmod = sitemap.get(SITE_URL + page.url);
+    if (!(Date.parse(lastmod) <= Date.now())) fail(page.url, `sitemap <lastmod> is "${lastmod}"`);
+    if (!hasLink(pages.get("/404.html").main, page.url)) fail("/404.html", `no link to ${page.url}`);
+  }
+});
+
 check("path and index metadata: title, description, canonical, og:type", (fail) => {
   for (const page of [index, ...pathPages].filter(Boolean)) checkMetadata(page, fail);
 });
@@ -217,7 +248,7 @@ check("404.html is noindex, not in the sitemap, and links the homepage and every
   for (const other of pages.values()) if (other !== page && other.meta("robots")) fail(other.url, "unexpected robots meta");
 });
 
-check("llms.txt lists /books/, /paths/, every book and every path with its books in order (Story 1.20)", (fail) => {
+check("llms.txt lists /books/, /paths/, every book, every author and every path with its books in order (Story 1.20)", (fail) => {
   const file = join(root, "llms.txt");
   if (!existsSync(file)) return fail("/llms.txt", "file missing");
   const [head, ...sections] = readFileSync(file, "utf8").split(/^## /m);
@@ -244,9 +275,14 @@ check("llms.txt lists /books/, /paths/, every book and every path with its books
     for (const m of pages.get("/books/").main.matchAll(new RegExp(`name="focus-${slug}" value="([^"]*)"[^>]*>([\\s\\S]*?)</label>`, "g")))
       if (!topics.get(m[1])?.includes(text(m[2]))) topics.get(m[1])?.push(text(m[2]));
   compare("Books", items(pages.get("/books/").main, "library-book").map(({ slug }) => {
-    const author = text(pages.get(`/books/${slug}/`).main.match(/<\/h1>\s*<p\b[^>]*>([\s\S]*?)<\/p>/)?.[1] ?? "");
     if (!topics.get(slug).length) fail("/llms.txt", `"${slug}" has no summary`);
-    return `- ${entry(bookTitle.get(slug), `/books/${slug}/`, `${author}. ${topics.get(slug).join("; ")}`)}`;
+    return `- ${entry(bookTitle.get(slug), `/books/${slug}/`, `by ${byline(pages.get(`/books/${slug}/`))}. ${topics.get(slug).join("; ")}`)}`;
+  }));
+
+  // In the order the 404 page lists them.
+  compare("Authors", items(pages.get("/404.html").main, "author").map(({ slug }) => {
+    const page = pages.get(`/authors/${slug}/`);
+    return `- ${entry(nameOf(page), page.url, items(page.main, "author-book").map((b) => bookTitle.get(b.slug)).join("; "))}`;
   }));
 
   compare("Reading paths", order.flatMap((slug) => {

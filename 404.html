@@ -17,5 +17,13 @@ sitemap: false
       <h2 id="all-books-heading" class="text-2xl font-bold text-gray-900">Books</h2>
       {% include book-grid.html %}
     </section>
+    <section class="mt-12 border-t border-gray-200 pt-8" aria-labelledby="all-authors-heading">
+      <h2 id="all-authors-heading" class="text-2xl font-bold text-gray-900">Authors</h2>
+      <ul class="mt-6 grid gap-3 sm:grid-cols-3">
+        {%- for author in site.data.authors %}
+        <li data-author="{{ author.slug }}"><a class="font-semibold text-indigo-600 hover:text-indigo-900 hover:underline" href="{{ author.url | relative_url }}">{{ author.name | escape }}</a></li>
+        {%- endfor %}
+      </ul>
+    </section>
   </div>
 </div>

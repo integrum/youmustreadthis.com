@@ -23,6 +23,9 @@ social:
 analytics:
   # GA4 measurement ID (G-XXXXXXXXXX). Tag renders only in production builds when set.
   ga4_measurement_id: "G-L2ECTF7SFP"
+# Another form of an author's name in a book byline: the name their author page uses.
+author_aliases:
+  Andrew Hunt: Andy Hunt
 collections:
   books:
     output: true
