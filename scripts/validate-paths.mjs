@@ -11,7 +11,7 @@ import {
 import { KEY as INDEXNOW_KEY } from "./netlify-plugin-indexnow/submit.js";
 
 const PATHS_RANGE = [3, 4];
-const BOOKS_RANGE = [3, 5];
+const BOOKS_RANGE = [3, 8];
 const index = pages.get("/paths/");
 
 check(`${pathPages.length} path pages and the /paths/ index exist`, (fail) => {
@@ -76,7 +76,7 @@ check("each book page lists exactly its paths, with position and next book", (fa
 
 check("each book page links every other book, with previous and next in homepage order (Story 1.8)", (fail) => {
   // Homepage order: the book title headings, top to bottom.
-  const order = [...home.main.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/g)]
+  const order = [...home.main.matchAll(/<h3\b[^>]*>([\s\S]*?)<\/h3>/g)]
     .map((m) => links(m[1])[0]?.href?.match(/^\/books\/([^/]+)\/$/)?.[1])
     .filter(Boolean);
   if (!same([...order].sort(), bookPages.map(slugOf).sort())) fail("/", `homepage lists [${order}], not every book page`);
@@ -99,6 +99,23 @@ check("each book page links every other book, with previous and next in homepage
       if (href !== (want && `/books/${want}/`)) fail(page.url, `${rel} link is ${href}, expected ${want ?? "none"}`);
     }
   }
+});
+
+check("the homepage groups every book once, under its first path and in that path's order (Story 2.3)", (fail) => {
+  const pathOrder = items(index?.main ?? "", "path-card").map((c) => c.slug);
+  const seen = new Set();
+  const want = pathOrder.map((slug) => {
+    const path = paths.find((p) => p.slug === slug);
+    const books = (path?.books ?? []).map((b) => b.slug).filter((b) => !seen.has(b));
+    books.forEach((b) => seen.add(b));
+    return { slug, title: path?.title, books };
+  }).filter((g) => g.books.length);
+  const got = [...home.main.matchAll(/<section\b[^>]*\sdata-book-group="([^"]*)"[^>]*>([\s\S]*?)<\/section>/g)].map(([, slug, html]) => ({
+    slug,
+    title: text(html.match(/<h2\b[^>]*>([\s\S]*?)<\/h2>/)?.[1] ?? ""),
+    books: [...html.matchAll(/<h3\b[^>]*>([\s\S]*?)<\/h3>/g)].map((m) => links(m[1])[0]?.href?.split("/")[2]),
+  }));
+  if (!same(got, want)) fail("/", `groups are ${JSON.stringify(got)}, expected ${JSON.stringify(want)}`);
 });
 
 check("path and index JSON-LD match the visible lists and breadcrumbs", (fail) => {
@@ -194,7 +211,8 @@ check(`${authorPages.length} author pages: each lists exactly the books that lin
       if (link?.href !== `/books/${b.slug}/` || link.text !== bookTitle.get(b.slug)) fail(page.url, `"${b.slug}" link is "${link?.text}" (${link?.href})`);
       if (covers(b.html).length !== 1) fail(page.url, `"${b.slug}" has no cover`);
     }
-    if (!shown.some((b) => description.includes(bookTitle.get(b.slug).split(":")[0]))) fail(page.url, `description names no book: "${description}"`);
+    // jekyll-seo-tag curls the apostrophes in a description.
+    if (!shown.some((b) => description.replaceAll("’", "'").includes(bookTitle.get(b.slug).split(":")[0].replaceAll("’", "'")))) fail(page.url, `description names no book: "${description}"`);
     if (!nameOf(page) || !page.title.includes(nameOf(page)) || !description.includes(nameOf(page))) fail(page.url, "title or description lacks the author's name");
     checkMetadata(page, fail);
     const lastmod = sitemap.get(SITE_URL + page.url);

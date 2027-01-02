@@ -10,10 +10,10 @@ import assert from "node:assert/strict";
 const SITE_URL = "https://youmustreadthis.com";
 const CURATOR_ID = `${SITE_URL}/#curator`;
 const WEBSITE_ID = `${SITE_URL}/#website`;
-const EXPECTED_BOOKS = 10;
-const EXPECTED_ISBNS = 10;
-const EXPECTED_WIKIDATA = 7; // three books have no Wikidata item
-const EXPECTED_OPENLIBRARY = 10;
+const EXPECTED_BOOKS = 19;
+const EXPECTED_ISBNS = 19;
+const EXPECTED_WIKIDATA = 15; // four books have no Wikidata item
+const EXPECTED_OPENLIBRARY = 19;
 
 const file = process.argv[2] ?? "_site/index.html";
 const html = readFileSync(file, "utf8");

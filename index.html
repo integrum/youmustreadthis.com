@@ -63,19 +63,28 @@ twitter:
       </p>
     </section>
     <div id="books" class="mt-8 mx-auto max-w-4xl px4 sm:mt-24">
-      <div class="flex flex-col space-y-16">
-        {% for book in site.books %}
+      {%- for group in site.data.book_groups %}
+      {%- assign first_group = forloop.first %}
+      <section class="{% unless first_group %}mt-20 {% endunless %}" aria-labelledby="group-{{ group.path.slug }}" data-book-group="{{ group.path.slug }}">
+        <div class="mx-4 mb-10 border-b border-gray-200 pb-4 sm:flex sm:items-baseline sm:justify-between sm:gap-x-6">
+          <h2 id="group-{{ group.path.slug }}" class="text-3xl font-extrabold tracking-tight text-gray-900">{{ group.path.title | escape }}</h2>
+          <p class="mt-2 shrink-0 sm:mt-0"><a class="text-indigo-600 hover:text-indigo-900 hover:underline" href="{{ group.path.url | relative_url }}">See the full path<span class="sr-only">: {{ group.path.title | escape }}</span></a></p>
+        </div>
+        <div class="flex flex-col space-y-16">
+        {%- for book in group.books %}
           <div id="{{ book.slug }}" class="flex flex-col sm:flex-row items-center sm:items-start px-4">
             <div class="w-full sm:w-1/3 text-center">
               <a class="inline-block mx-auto" href="{{ book.url | relative_url }}">
-                {% include book-cover.html book=book slot="feature" class="w-full h-auto sm:w-48 shadow-md" priority=forloop.first %}
+                {%- assign first_cover = false %}
+                {%- if first_group and forloop.first %}{% assign first_cover = true %}{% endif %}
+                {% include book-cover.html book=book slot="feature" class="w-full h-auto sm:w-48 shadow-md" priority=first_cover %}
               </a>
             </div>
             <div class="w-full mt-8 sm:mt-0 sm:w-2/3 sm:pl-8">
-              <h2 class="text-3xl font-bold">
+              <h3 class="text-2xl font-bold">
                 <a class="hover:text-indigo-600 hover:underline" href="{{ book.url | relative_url }}">{{ book.title }}</a>
-              </h2>
-              <h3 class="font-semibold text-xl mt-4 text-gray-700">{{ book.author }}</h3>
+              </h3>
+              <p class="font-semibold text-xl mt-4 text-gray-700">{{ book.author }}</p>
               <div class="text-gray-900 mt-2">{{ book.content | markdownify }}</div>
               <p class="mt-4 flex flex-wrap gap-x-6 gap-y-2">
                 <a class="font-semibold text-indigo-600 hover:text-indigo-900 hover:underline" href="{{ book.url | relative_url }}">Why you must read "{{ book.title }}"</a>
@@ -83,8 +92,10 @@ twitter:
               </p>
             </div>
           </div>
-        {% endfor %}        
-      </div>
+        {%- endfor %}
+        </div>
+      </section>
+      {%- endfor %}
       <p class="mt-16 text-center">
         <a class="font-semibold text-indigo-600 hover:text-indigo-900 hover:underline" href="{{ '/books/' | relative_url }}">Search and filter the full library</a>
       </p>
