@@ -35,6 +35,9 @@ jobs:
       - name: Test the IndexNow plugin
         run: npm run test:indexnow
 
+      - name: Test the outbound link checker
+        run: npm run test:links
+
       # Same environment as the Netlify build, so the checks see the HTML that ships.
       - name: Build
         id: build

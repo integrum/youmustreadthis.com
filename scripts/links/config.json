@@ -1,0 +1,15 @@
+{
+  "timeoutMs": 12000,
+  "attempts": 3,
+  "retryDelayMs": 2000,
+  "perHost": 3,
+  "botBlockingHosts": {
+    "amazon.com": { "why": "503 or a captcha page", "challenge": "/errors/validateCaptcha|/errors_page/validateCaptcha" },
+    "facebook.com": { "why": "400 or a login page" },
+    "instagram.com": { "why": "429 or a login page" },
+    "linkedin.com": { "why": "999, or 405 to HEAD" },
+    "openlibrary.org": { "why": "stops accepting connections after about 8 links, however slowly they are asked" },
+    "twitter.com": { "why": "403" },
+    "x.com": { "why": "403; twitter.com redirects here" }
+  }
+}

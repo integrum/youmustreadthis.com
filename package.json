@@ -25,6 +25,8 @@
     "visual:capture": "node scripts/visual-regression/capture.mjs",
     "visual:compare": "node scripts/visual-regression/compare.mjs",
     "test:indexnow": "node --test scripts/netlify-plugin-indexnow/submit.test.js",
+    "check:links": "node scripts/links/check.mjs",
+    "test:links": "node --test scripts/links/check.test.mjs",
     "test:system": "bundle exec rspec spec/system",
     "validate:jsonld": "node scripts/validate-jsonld.mjs",
     "validate:library": "node scripts/validate-library.mjs",
