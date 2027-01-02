@@ -14,6 +14,16 @@ const PATHS_RANGE = [3, 4];
 const BOOKS_RANGE = [3, 8];
 const index = pages.get("/paths/");
 
+// A JPEG's pixel size, from its start-of-frame segment.
+function jpegSize(file) {
+  for (let at = 2; at < file.length; at += 2 + file.readUInt16BE(at + 2)) {
+    const marker = file[at + 1];
+    if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker))
+      return { width: file.readUInt16BE(at + 7), height: file.readUInt16BE(at + 5) };
+  }
+  return null;
+}
+
 check(`${pathPages.length} path pages and the /paths/ index exist`, (fail) => {
   if (!index) fail("/paths/", "page missing");
   if (pathPages.length < PATHS_RANGE[0] || pathPages.length > PATHS_RANGE[1])
@@ -243,6 +253,32 @@ check(`all ${bookPages.length} book pages share as a large card of their own cov
     checkCard(page, SITE_URL + (src.pathname === IMAGE_CDN ? src.searchParams.get("url") : src.pathname));
   }
   checkCard(home, `${SITE_URL}/img/social-card.png`);
+});
+
+check("/books/, /paths/ and every path share as a large card of their own image", (fail) => {
+  const used = new Map();
+  for (const page of [pages.get("/books/"), index, ...pathPages]) {
+    const image = page.meta("og:image") ?? "";
+    if (!image.startsWith(`${SITE_URL}/img/social/`)) {
+      fail(page.url, `og:image is "${image}"`);
+      continue;
+    }
+    if (used.has(image)) fail(page.url, `og:image also used by ${used.get(image)}`);
+    used.set(image, page.url);
+    if (page.meta("twitter:image") !== image) fail(page.url, `twitter:image is "${page.meta("twitter:image")}"`);
+    if (page.meta("twitter:card") !== "summary_large_image") fail(page.url, `twitter:card is "${page.meta("twitter:card")}"`);
+    if (!page.meta("og:image:alt")) fail(page.url, "no og:image:alt");
+    const broken = unresolved(image, page.url);
+    if (broken) {
+      fail(page.url, broken);
+      continue;
+    }
+    const file = readFileSync(join(root, new URL(image).pathname));
+    if (file.length > 300_000) fail(page.url, `${image} is ${file.length} bytes`);
+    const size = jpegSize(file);
+    const meta = { width: Number(page.meta("og:image:width")), height: Number(page.meta("og:image:height")) };
+    if (!same(size, meta)) fail(page.url, `og:image size is ${JSON.stringify(meta)}, the file's is ${JSON.stringify(size)}`);
+  }
 });
 
 check("sitemap.xml lists the index and every path", (fail) => {

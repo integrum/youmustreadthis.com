@@ -36,4 +36,9 @@ RSpec.describe "Book library and finder" do
     show result
     proof_shot "Book finder: a recommended book"
   end
+
+  it "shares as a card of its own" do
+    visit_social_card expect_own_social_card("library")
+    proof_shot "Social preview image: library"
+  end
 end

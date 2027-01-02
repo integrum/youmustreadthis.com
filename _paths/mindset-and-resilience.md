@@ -2,6 +2,11 @@
 title: "Mindset & Resilience Books"
 description: "Seven books on mindset and resilience in reading order, covering growth mindset, grit, vulnerability, obstacles, antifragility and meaning."
 intro: "For anyone facing change or setbacks: from a growth mindset and grit, to gaining from disorder, to finding meaning."
+image:
+  path: /img/social/mindset-and-resilience-7f2495d6.jpg
+  width: 1200
+  height: 630
+  alt: "Mindset & Resilience Books: covers of the first four books in the path"
 order: 3
 books:
   - slug: mindset

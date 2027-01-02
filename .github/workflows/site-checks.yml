@@ -55,6 +55,10 @@ jobs:
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: npm run validate:paths
 
+      - name: Validate social cards
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: npm run validate:social-cards
+
       # Last, because this build replaces the production _site/ the validators read.
       # Covers load from /img/ here: Netlify Image CDN exists only on Netlify.
       - name: Build for the browser tests

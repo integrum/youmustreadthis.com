@@ -23,4 +23,20 @@ RSpec.describe "Reading paths" do
     show section
     proof_shot "Reading path: other reading paths"
   end
+
+  it "shares each path, and the list of paths, as a card of its own" do
+    visit "/paths/"
+    urls = all("[data-path-card] h2 a").map { |link| URI.parse(link[:href]).path }
+    cards = { "reading-paths" => expect_own_social_card("reading-paths") }
+    urls.each do |url|
+      visit url
+      slug = url.split("/").last
+      cards[slug] = expect_own_social_card(slug)
+    end
+    expect(cards.size).to eq(path_count + 1)
+    cards.each do |name, card|
+      visit_social_card card
+      proof_shot "Social preview image: #{name}"
+    end
+  end
 end
