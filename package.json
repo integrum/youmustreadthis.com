@@ -4,10 +4,12 @@
   "private": true,
   "description": "Derek Neighbors' curated list of books you must read (youmustreadthis.com), built with Jekyll and Tailwind CSS.",
   "devDependencies": {
+    "@lhci/cli": "^0.18.0",
     "@tailwindcss/cli": "^4.3.5",
     "pixelmatch": "^8.0.0",
     "playwright": "^1.66.1",
     "pngjs": "^7.0.0",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4.3.3"
   },
   "engines": {
@@ -27,7 +29,9 @@
     "validate:jsonld": "node scripts/validate-jsonld.mjs",
     "validate:library": "node scripts/validate-library.mjs",
     "validate:paths": "node scripts/validate-paths.mjs",
-    "validate:social-cards": "ruby scripts/social-cards.rb --check"
+    "validate:social-cards": "ruby scripts/social-cards.rb --check",
+    "lighthouse": "lhci autorun --config=scripts/lighthouse/lighthouserc.cjs",
+    "lighthouse:summary": "node scripts/lighthouse/summary.mjs"
   },
   "repository": {
     "type": "git",

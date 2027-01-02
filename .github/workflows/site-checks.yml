@@ -69,3 +69,49 @@ jobs:
       - name: Browser tests
         if: ${{ !cancelled() && steps.test_build.outcome == 'success' }}
         run: npm run test:system
+
+  # Its own job, so nothing else uses the machine while performance is measured.
+  lighthouse:
+    name: Lighthouse budgets
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: .ruby-version
+          bundler-cache: true
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build
+        run: npm run build
+        env:
+          JEKYLL_ENV: production
+
+      # Pages and budgets: scripts/lighthouse/lighthouserc.cjs
+      - name: Lighthouse
+        id: lighthouse
+        run: npm run lighthouse
+
+      - name: Scores in the job summary
+        if: ${{ !cancelled() && steps.lighthouse.outcome != 'skipped' }}
+        run: npm run --silent lighthouse:summary
+
+      - name: Keep the full reports
+        if: ${{ !cancelled() && steps.lighthouse.outcome != 'skipped' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: lighthouse-reports
+          path: .lighthouseci/
+          include-hidden-files: true
+          retention-days: 14
